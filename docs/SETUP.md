@@ -18,6 +18,16 @@ node -e "console.log(require('bcryptjs').hashSync('PASSWORD_KAMU', 12))"
 
 Tempel hasilnya ke `AUTH_ADMIN_HASH` di `.env.local`.
 
+### Admin KOL (`/kols/admin`)
+
+Admin KOL memakai password terpisah. Generate hash-nya dengan cara yang sama,
+lalu tempel ke `KOLS_ADMIN_HASH` di `.env.local`. Kalau `KOLS_ADMIN_HASH` kosong,
+login admin KOL akan ditolak (fitur publik `/kols` tetap jalan).
+
+```bash
+node -e "console.log(require('bcryptjs').hashSync('PASSWORD_ADMIN_KOL', 12))"
+```
+
 ### Escape karakter `$` (WAJIB)
 
 `@next/env` melakukan variable expansion, sehingga hash bcrypt yang mengandung
@@ -71,8 +81,12 @@ GITHUB_REPO=flexing
 Tanpa ketiga env ini, sync otomatis nonaktif — kamu tetap bisa commit manual:
 
 ```bash
-git add data/ && git commit -m "update portfolio"
+git add data/portfolio.json data/LOG.md && git commit -m "update portfolio"
 ```
+
+> Catatan: sync otomatis hanya mencakup `data/portfolio.json` dan `data/LOG.md`.
+> `data/kols.json` (profil KOL + password hash) sengaja di-ignore Git dan tidak
+> ikut di-push. Backup file itu terpisah dari server.
 
 ## 6. Jalankan
 
@@ -88,6 +102,10 @@ Penyimpanan file (`data/`) bekerja optimal di environment yang filesystem-nya
 persisten (VPS, server sendiri, `npm start` lokal). Di serverless (mis. Vercel)
 penulisan file tidak persisten antar request — untuk itu aktifkan auto-commit
 GitHub dan/atau pindah ke database di iterasi berikutnya.
+
+Profil KOL disimpan di `data/kols.json` dan **tidak** di-commit (berisi password
+hash). Pastikan file itu ikut ter-backup bersama direktori `data/` saat backup
+VPS. Detail fitur KOL ada di [KOLS.md](KOLS.md).
 
 ## Default admin
 

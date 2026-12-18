@@ -11,7 +11,7 @@ export function Navbar({
   sticky = false,
   lang = "en",
 }: {
-  active?: "si" | "web3";
+  active?: "si" | "web3" | "kols";
   sticky?: boolean;
   lang?: Lang;
 }) {
@@ -50,6 +50,16 @@ export function Navbar({
               }`}
             >
               WEB3
+            </Link>
+            <Link
+              href="/kols"
+              className={`${base} ${
+                active === "kols"
+                  ? "border-aura text-text"
+                  : "border-transparent text-text-3 hover:border-aura hover:text-text"
+              }`}
+            >
+              KOLs
             </Link>
           </nav>
           <LangToggle lang={lang} />

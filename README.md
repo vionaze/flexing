@@ -7,6 +7,11 @@ Platform portfolio dual-track: **Super Intelligence (SI)** dan **WEB3/Crypto**.
 - Landing page dengan pemilihan jalur SI / WEB3-Crypto
 - Studio privat di `/adminku` (login + proteksi proxy) — tidak ditautkan dari halaman publik
 - Tambah porto cukup dengan **paste URL** — AI otomatis menyiapkan judul, deskripsi, tag, dan thumbnail
+- Halaman **KOL roster** di `/kols`: daftar KOL AI di bawah manajemen FEYBER
+  - Registrasi mandiri di `/kols/daftar` — isi nickname, social media, kategori, dan rate range per format
+  - KOL membuka/edit/hapus profilnya sendiri di `/kols/profil` memakai nickname + password pribadi
+  - Tampilan **Agency** (daftar compact A–Z): pilih KOL, tipe posting, dan harga penawaran, lalu kirim brief via email atau WhatsApp
+  - Admin KOL di `/kols/admin`
 - Data porto tersimpan sebagai `data/portfolio.json` (bisa di-commit ke Git)
 - Semua aksi tercatat di `data/LOG.md` — audit trail bisa di-track lewat git history GitHub
 - Opsional: auto-commit data + log ke GitHub setiap perubahan
@@ -42,18 +47,21 @@ src/
     si/page.tsx           # Portfolio SI
     web3/page.tsx         # Portfolio WEB3/Crypto
     adminku/              # Studio privat (login + kelola porto)
+    kols/                 # Roster KOL publik, daftar, profil, admin
     api/                  # Route handlers
   components/
-  lib/                    # auth, db, log, enrich, scrape, github
+  lib/                    # auth, db, log, enrich, scrape, github, kols
   proxy.ts                # Proteksi route /adminku (Next.js 16)
 data/
   portfolio.json          # Data porto
+  kols.json               # Profil KOL (berisi password hash; sengaja di-ignore Git)
   LOG.md                  # Audit trail aktivitas
 ```
 
 ## Dokumentasi
 
 - [docs/SETUP.md](docs/SETUP.md) — konfigurasi env, generate password hash, AI key, auto-commit GitHub
+- [docs/KOLS.md](docs/KOLS.md) — fitur KOL roster: route, data, auth, alur agency, dan catatan operasional
 
 ## Keamanan
 

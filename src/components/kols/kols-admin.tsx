@@ -1,0 +1,447 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { KolFields } from "./kol-fields";
+import {
+  formatRate,
+  formToKolPayload,
+  kolToForm,
+  type KolFormState,
+} from "@/lib/kol-form";
+import { KOL_RATE_TYPES, type PublicKol } from "@/lib/types";
+
+function sortByNickname(items: PublicKol[]): PublicKol[] {
+  return [...items].sort((a, b) =>
+    a.nickname.localeCompare(b.nickname, "en", { sensitivity: "base" })
+  );
+}
+
+function formatDate(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat("en", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
+}
+
+function AdminLogin() {
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setPending(true);
+
+    try {
+      const res = await fetch("/api/kols/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setError(data.error ?? "Login failed");
+        return;
+      }
+
+      setPassword("");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <main className="aura relative flex min-h-screen items-center justify-center overflow-hidden px-6">
+      <div className="relative z-10 w-full max-w-sm">
+        <div className="mb-8 text-center">
+          <div className="flex items-center justify-center gap-2.5">
+            <span className="text-xl font-bold uppercase tracking-[0.16em]">
+              FEYBER
+            </span>
+            <span className="label">KOL admin</span>
+          </div>
+          <h1 className="display mt-6 text-3xl">Roster admin</h1>
+          <p className="mt-2 text-sm text-text-3">
+            Enter the admin password to manage KOL profiles.
+          </p>
+        </div>
+
+        <div className="card-flat p-7">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label
+                htmlFor="kols-admin-password"
+                className="label mb-2.5 block !text-text-3"
+              >
+                Admin password
+              </label>
+              <input
+                id="kols-admin-password"
+                type="password"
+                className="field"
+                placeholder="••••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoFocus
+                autoComplete="current-password"
+              />
+            </div>
+
+            {error && (
+              <p className="rounded-xl border border-danger/35 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="btn btn-primary w-full"
+              disabled={pending || !password}
+            >
+              {pending ? "Checking…" : "Log in"}
+            </button>
+          </form>
+        </div>
+
+        <p className="mt-8 text-center text-xs text-text-4">
+          Private area · FEYBER KOL admin
+        </p>
+      </div>
+    </main>
+  );
+}
+
+function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
+  const router = useRouter();
+  const [items, setItems] = useState<PublicKol[]>(() =>
+    sortByNickname(initialItems)
+  );
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<KolFormState | null>(null);
+  const [pending, setPending] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  function flash(message: string) {
+    setNotice(message);
+    window.setTimeout(() => setNotice(null), 3500);
+  }
+
+  function startEdit(kol: PublicKol) {
+    setEditingId(kol.id);
+    setForm(kolToForm(kol));
+    setConfirmDeleteId(null);
+    setError(null);
+    setNotice(null);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(null);
+    setError(null);
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingId || !form) return;
+    setError(null);
+    setPending(true);
+
+    try {
+      const res = await fetch(`/api/kols/${editingId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formToKolPayload(form)),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setError(data.error ?? "Failed to save profile.");
+        return;
+      }
+
+      const saved = data.kol as PublicKol;
+      setItems((prev) =>
+        sortByNickname(
+          prev.map((item) => (item.id === saved.id ? saved : item))
+        )
+      );
+      setEditingId(null);
+      setForm(null);
+      flash("Profile saved.");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    setError(null);
+    setDeleting(true);
+
+    try {
+      const res = await fetch(`/api/kols/${id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setError(data.error ?? "Failed to delete profile.");
+        setConfirmDeleteId(null);
+        return;
+      }
+
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      if (editingId === id) {
+        setEditingId(null);
+        setForm(null);
+      }
+      setConfirmDeleteId(null);
+      flash("Profile deleted.");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/kols/admin/logout", { method: "POST" });
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  return (
+    <main className="relative min-h-screen">
+      <header className="sticky top-0 z-20 border-b border-border bg-bg">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="text-lg font-bold uppercase tracking-[0.16em]">
+                FEYBER
+              </span>
+              <span className="label">KOL admin</span>
+            </div>
+            <h1 className="mt-1 text-xl font-semibold tracking-tight">
+              Roster admin
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/kols" className="btn btn-ghost btn-sm">
+              View /kols
+            </Link>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+              {loggingOut ? "Logging out…" : "Log out"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section className="mx-auto w-full max-w-5xl px-6 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="label">Managed profiles</p>
+            <h2 className="display mt-2 text-3xl">
+              {items.length} KOL{items.length === 1 ? "" : "s"}
+            </h2>
+          </div>
+          <span className="chip">Sorted A–Z</span>
+        </div>
+
+        {notice && (
+          <p className="mt-5 rounded-xl border border-success/35 bg-success/10 px-4 py-3 text-sm text-success">
+            {notice}
+          </p>
+        )}
+        {error && (
+          <p className="mt-5 rounded-xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger">
+            {error}
+          </p>
+        )}
+
+        {items.length === 0 ? (
+          <div className="card-flat mt-6 px-6 py-16 text-center text-text-3">
+            No KOLs have registered yet.
+          </div>
+        ) : (
+          <ul className="mt-6 space-y-3">
+            {items.map((kol) => {
+              const isEditing = editingId === kol.id && form !== null;
+              return (
+                <li key={kol.id} className="card-flat p-5">
+                  {isEditing && form ? (
+                    <form onSubmit={handleSave} className="space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="display text-xl">{kol.nickname}</h3>
+                        <span className="chip chip-si">{kol.category}</span>
+                      </div>
+                      <KolFields
+                        value={form}
+                        onChange={setForm}
+                        disabled={pending}
+                        idPrefix={`admin-${kol.id}`}
+                      />
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={cancelEdit}
+                          disabled={pending}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="btn btn-primary btn-sm"
+                          disabled={pending}
+                        >
+                          {pending ? "Saving…" : "Save changes"}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <h3 className="display text-xl">{kol.nickname}</h3>
+                            <span className="chip chip-si">{kol.category}</span>
+                          </div>
+                          {kol.bio && (
+                            <p className="mt-2 max-w-2xl text-sm text-text-2">
+                              {kol.bio}
+                            </p>
+                          )}
+                          <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5">
+                            {kol.socials.map((social) => (
+                              <a
+                                key={social.url}
+                                href={social.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs text-text-3 underline decoration-border-strong underline-offset-2 transition-colors hover:text-text"
+                              >
+                                {social.platform} ↗
+                              </a>
+                            ))}
+                          </div>
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {KOL_RATE_TYPES.filter(
+                              ({ key }) => kol.rates[key]
+                            ).map(({ key, short }) => {
+                              const rate = kol.rates[key];
+                              if (!rate) return null;
+                              return (
+                                <span
+                                  key={key}
+                                  className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[0.7rem] text-text-3"
+                                >
+                                  {short} {formatRate(rate)}
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <p className="mt-3 text-[0.7rem] text-text-4">
+                            Joined {formatDate(kol.createdAt)} · updated{" "}
+                            {formatDate(kol.updatedAt)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => startEdit(kol)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => setConfirmDeleteId(kol.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+
+                      {confirmDeleteId === kol.id && (
+                        <div className="mt-4 rounded-2xl border border-danger/35 bg-danger/10 p-4">
+                          <p className="text-sm font-semibold text-danger">
+                            Delete {kol.nickname}&apos;s profile?
+                          </p>
+                          <p className="mt-1 text-xs text-text-2">
+                            This removes the profile and its password access
+                            permanently.
+                          </p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              onClick={() => handleDelete(kol.id)}
+                              disabled={deleting}
+                            >
+                              {deleting ? "Deleting…" : "Yes, delete"}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={() => setConfirmDeleteId(null)}
+                              disabled={deleting}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}
+
+export function KolsAdmin({
+  isAdmin,
+  initialItems,
+}: {
+  isAdmin: boolean;
+  initialItems: PublicKol[];
+}) {
+  return isAdmin ? (
+    <AdminDashboard initialItems={initialItems} />
+  ) : (
+    <AdminLogin />
+  );
+}

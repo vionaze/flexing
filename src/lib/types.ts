@@ -51,7 +51,16 @@ export type LogAction =
   | "update"
   | "delete"
   | "enrich"
-  | "settings";
+  | "settings"
+  | "kol_register"
+  | "kol_update"
+  | "kol_delete"
+  | "kol_login"
+  | "kol_login_failed"
+  | "kol_logout"
+  | "kol_admin_login"
+  | "kol_admin_login_failed"
+  | "kol_admin_logout";
 
 export interface LogEntry {
   timestamp: string;
@@ -60,3 +69,63 @@ export interface LogEntry {
   summary: string;
   detail?: string;
 }
+
+/* -------------------------------------------------------------------------- */
+/*  KOL roster — di bawah manajemen FEYBER                                     */
+/* -------------------------------------------------------------------------- */
+
+export type KolRateType = "post" | "quote" | "threads" | "pinned3d";
+
+export interface KolRate {
+  min: number;
+  max: number;
+}
+
+export type KolRates = Partial<Record<KolRateType, KolRate>>;
+
+export interface KolSocial {
+  platform: string;
+  url: string;
+}
+
+export interface KolProfile {
+  id: string;
+  nickname: string;
+  category: string;
+  bio?: string;
+  socials: KolSocial[];
+  rates: KolRates;
+  /** Hanya disimpan sebagai hash bcrypt — tidak pernah dikirim ke klien. */
+  passwordHash: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PublicKol = Omit<KolProfile, "passwordHash">;
+
+export interface KolData {
+  items: KolProfile[];
+}
+
+export const KOL_CATEGORIES = ["AI"] as const;
+
+export const KOL_PLATFORMS = [
+  "X / Twitter",
+  "Instagram",
+  "TikTok",
+  "YouTube",
+  "Threads",
+  "LinkedIn",
+  "Other",
+] as const;
+
+export const KOL_RATE_TYPES = [
+  { key: "post", label: "Post", short: "Post" },
+  { key: "quote", label: "Quote", short: "Quote" },
+  { key: "threads", label: "Threads", short: "Threads" },
+  { key: "pinned3d", label: "Pinned post · 3 days", short: "Pinned 3d" },
+] as const satisfies readonly {
+  key: KolRateType;
+  label: string;
+  short: string;
+}[];

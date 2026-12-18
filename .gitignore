@@ -32,12 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
 
 # ai settings (berisi API key)
 data/settings.json
+
+# KOL profiles (berisi password hash + data pribadi KOL; simpan di server saja)
+data/kols.json
 
 # typescript
 *.tsbuildinfo

@@ -1,0 +1,17 @@
+import { isKolsAdmin } from "@/lib/kol-auth";
+import { listPublicKols } from "@/lib/kols";
+import { KolsAdmin } from "@/components/kols/kols-admin";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "KOL Admin — FEYBER",
+  robots: { index: false, follow: false },
+};
+
+export default async function KolsAdminPage() {
+  const isAdmin = await isKolsAdmin();
+  const items = isAdmin ? await listPublicKols() : [];
+
+  return <KolsAdmin isAdmin={isAdmin} initialItems={items} />;
+}
