@@ -4,7 +4,6 @@ import {
   KOL_RATE_TYPES,
   type KolRate,
   type KolRateType,
-  type KolRates,
   type KolSocial,
   type PublicKol,
 } from "./types";
@@ -25,12 +24,18 @@ export interface KolFormState {
   rates: KolRateFormMap;
 }
 
+export interface KolPayloadRate {
+  /** String kosong dipertahankan supaya server bisa menolak rate yang setengah diisi. */
+  min: number | "";
+  max: number | "";
+}
+
 export interface KolPayload {
   nickname: string;
   category: string;
   bio: string;
   socials: KolSocial[];
-  rates: KolRates;
+  rates: Partial<Record<KolRateType, KolPayloadRate>>;
 }
 
 function emptyRates(): KolRateFormMap {
@@ -84,11 +89,14 @@ export function formToKolPayload(form: KolFormState): KolPayload {
     }))
     .filter((social) => social.url.length > 0);
 
-  const rates: KolRates = {};
+  const rates: Partial<Record<KolRateType, KolPayloadRate>> = {};
   for (const { key } of KOL_RATE_TYPES) {
     const { min, max } = form.rates[key];
     if (min.trim() === "" && max.trim() === "") continue;
-    rates[key] = { min: Number(min), max: Number(max) };
+    rates[key] = {
+      min: min.trim() === "" ? "" : Number(min),
+      max: max.trim() === "" ? "" : Number(max),
+    };
   }
 
   return {
@@ -108,7 +116,7 @@ export function formatRate(rate: KolRate): string {
 }
 
 export function formatRateForm(rate: KolRateForm): string | null {
-  if (rate.min.trim() === "" && rate.max.trim() === "") return null;
+  if (rate.min.trim() === "" || rate.max.trim() === "") return null;
   const min = Number(rate.min);
   const max = Number(rate.max);
   if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
