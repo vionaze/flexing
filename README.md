@@ -8,7 +8,7 @@ Platform portfolio dual-track: **Super Intelligence (SI)** dan **WEB3/Crypto**.
 - Studio privat di `/adminku` (login + proteksi proxy) — tidak ditautkan dari halaman publik
 - Tambah porto cukup dengan **paste URL** — AI otomatis menyiapkan judul, deskripsi, tag, dan thumbnail
 - Halaman **KOL roster** di `/kols`: daftar KOL AI di bawah manajemen FEYBER
-  - Registrasi mandiri di `/kols/daftar` — profil masuk sebagai **pending** sampai di-approve admin
+  - Registrasi mandiri di `/kols/register` — profil masuk sebagai **pending** sampai di-approve admin
   - KOL membuka/edit/hapus profilnya sendiri di `/kols/profil` memakai nickname + password pribadi
   - Tampilan **Agency** (daftar compact A–Z): pilih KOL, tipe posting, dan harga penawaran, lalu kirim brief via email atau WhatsApp
   - Admin KOL di `/kols/admin`: approve/unapprove, edit, dan hapus profil

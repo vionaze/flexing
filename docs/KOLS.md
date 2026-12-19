@@ -8,7 +8,8 @@ profilnya dengan password pribadi, dan agency bisa menyusun brief hiring.
 | Route | Fungsi |
 |---|---|
 | `/kols` | Halaman publik roster + toggle **Roster / Agency** (compact list A–Z) — hanya profil **approved** |
-| `/kols/daftar` | Registrasi KOL: nickname, kategori, bio, social media, rate range, password, CAPTCHA |
+| `/kols/daftar` | Alias lama — redirect permanen (308) ke `/kols/register` |
+| `/kols/register` | Registrasi KOL: nickname, kategori, bio, social media, rate range, password, CAPTCHA |
 | `/kols/profil` | Pintu masuk KOL (nickname/username + password + CAPTCHA) sekaligus editor profil |
 | `/kols/admin` | Login admin KOL (password + CAPTCHA); dashboard approve/unapprove, edit, delete semua profil |
 | `/si`, `/web3` | Portfolio tetap seperti sebelumnya |
@@ -17,7 +18,7 @@ Navbar publik sekarang punya tautan **KOLs**.
 
 ## Tampilan (redesign KOL-only, 2026-12-20)
 
-- Hanya halaman `/kols`, `/kols/daftar`, `/kols/profil`, dan `/kols/admin`
+- Hanya halaman `/kols`, `/kols/register`, `/kols/profil`, dan `/kols/admin`
   yang memakai tampilan baru: tema gelap dengan grid halus, bento tiles, dan
   tombol primary putih.
 - Scope CSS lewat class `kols-shell` di page wrapper / main admin. Blok

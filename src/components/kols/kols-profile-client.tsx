@@ -142,7 +142,7 @@ function KolLogin() {
       <p className="mt-4 text-center text-sm text-text-3">
         New here?{" "}
         <Link
-          href="/kols/daftar"
+          href="/kols/register"
           className="text-text underline decoration-border-strong underline-offset-4"
         >
           Register

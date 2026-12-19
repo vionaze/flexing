@@ -162,7 +162,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
               </div>
 
               <Link
-                href="/kols/daftar"
+                href="/kols/register"
                 className="bento bento-web3 bento-hover group flex min-h-[130px] flex-col justify-between p-5"
               >
                 <p className="label">New KOL</p>
@@ -244,7 +244,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                   Be the first AI creator on the roster.
                 </p>
               </div>
-              <Link href="/kols/daftar" className="btn btn-primary btn-sm">
+              <Link href="/kols/register" className="btn btn-primary btn-sm">
                 Register
               </Link>
             </div>
@@ -341,7 +341,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                   <div className="px-4 py-12 text-center">
                     <p className="text-text-2">No KOLs on the roster yet.</p>
                     <Link
-                      href="/kols/daftar"
+                      href="/kols/register"
                       className="btn btn-primary btn-sm mt-4"
                     >
                       Register
