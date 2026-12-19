@@ -3,6 +3,8 @@ CREATE TABLE IF NOT EXISTS kol_profiles (
   id uuid PRIMARY KEY,
   nickname text NOT NULL,
   category text NOT NULL,
+  status text NOT NULL DEFAULT 'pending'
+    CONSTRAINT kol_profiles_status_check CHECK (status IN ('pending', 'approved')),
   bio text,
   socials jsonb NOT NULL DEFAULT '[]'::jsonb,
   rates jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -10,6 +12,26 @@ CREATE TABLE IF NOT EXISTS kol_profiles (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Migrasi untuk instalasi lama yang belum punya kolom status.
+ALTER TABLE kol_profiles
+  ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'pending';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'kol_profiles_status_check'
+      AND conrelid = 'kol_profiles'::regclass
+  ) THEN
+    ALTER TABLE kol_profiles
+      ADD CONSTRAINT kol_profiles_status_check
+      CHECK (status IN ('pending', 'approved'));
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS kol_profiles_status_idx
+  ON kol_profiles (status);
 
 -- Nickname dipakai sebagai username; unik case-insensitive.
 CREATE UNIQUE INDEX IF NOT EXISTS kol_profiles_nickname_key

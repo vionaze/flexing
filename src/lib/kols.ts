@@ -7,6 +7,7 @@ import {
   KOL_RATE_TYPES,
   type KolProfile,
   type KolRateType,
+  type KolStatus,
   type KolRates,
   type KolSocial,
   type PublicKol,
@@ -51,6 +52,7 @@ interface KolPublicRow {
   id: string;
   nickname: string;
   category: string;
+  status: KolStatus;
   bio: string | null;
   socials: KolSocial[];
   rates: KolRates;
@@ -63,7 +65,7 @@ interface KolRow extends KolPublicRow {
 }
 
 const PUBLIC_COLUMNS =
-  "id, nickname, category, bio, socials, rates, created_at, updated_at";
+  "id, nickname, category, status, bio, socials, rates, created_at, updated_at";
 const PROFILE_COLUMNS = `${PUBLIC_COLUMNS}, password_hash`;
 
 function sortKols<T extends { nickname: string }>(items: T[]): T[] {
@@ -90,6 +92,7 @@ function rowToPublic(row: KolPublicRow): PublicKol {
     id: row.id,
     nickname: row.nickname,
     category: row.category,
+    status: row.status,
     bio: row.bio ?? undefined,
     socials: row.socials,
     rates: row.rates,
@@ -295,7 +298,18 @@ export function passwordProblem(password: unknown): string | null {
   return null;
 }
 
+/** Hanya profil yang sudah di-approve admin — dipakai halaman publik/agency. */
 export async function listPublicKols(): Promise<PublicKol[]> {
+  const { rows } = await getPool().query<KolPublicRow>(
+    `select ${PUBLIC_COLUMNS}
+     from kol_profiles
+     where status = 'approved'`
+  );
+  return sortKols(rows.map(rowToPublic));
+}
+
+/** Semua profil (termasuk pending) — hanya untuk dashboard admin. */
+export async function listAllKolsForAdmin(): Promise<PublicKol[]> {
   const { rows } = await getPool().query<KolPublicRow>(
     `select ${PUBLIC_COLUMNS} from kol_profiles`
   );
@@ -308,6 +322,35 @@ export async function getPublicKol(id: string): Promise<PublicKol | null> {
   const { rows } = await getPool().query<KolPublicRow>(
     `select ${PUBLIC_COLUMNS} from kol_profiles where id = $1`,
     [id]
+  );
+  return rows[0] ? rowToPublic(rows[0]) : null;
+}
+
+/** Profil approved untuk endpoint publik; pending dianggap tidak ada. */
+export async function getApprovedKol(id: string): Promise<PublicKol | null> {
+  if (!isValidUuid(id)) return null;
+
+  const { rows } = await getPool().query<KolPublicRow>(
+    `select ${PUBLIC_COLUMNS}
+     from kol_profiles
+     where id = $1 and status = 'approved'`,
+    [id]
+  );
+  return rows[0] ? rowToPublic(rows[0]) : null;
+}
+
+export async function setKolStatus(
+  id: string,
+  status: KolStatus
+): Promise<PublicKol | null> {
+  if (!isValidUuid(id)) return null;
+
+  const { rows } = await getPool().query<KolPublicRow>(
+    `update kol_profiles
+     set status = $2, updated_at = now()
+     where id = $1
+     returning ${PUBLIC_COLUMNS}`,
+    [id, status]
   );
   return rows[0] ? rowToPublic(rows[0]) : null;
 }

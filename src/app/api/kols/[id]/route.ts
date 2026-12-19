@@ -6,6 +6,7 @@ import {
 } from "@/lib/kol-auth";
 import {
   deleteKol,
+  getApprovedKol,
   getPublicKol,
   NicknameTakenError,
   parseKolFields,
@@ -25,7 +26,7 @@ async function canManage(id: string): Promise<"admin" | "self" | null> {
 
 export async function GET(_request: Request, { params }: Params) {
   const { id } = await params;
-  const kol = await getPublicKol(id);
+  const kol = await getApprovedKol(id);
   if (!kol) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

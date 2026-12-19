@@ -156,6 +156,10 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "pending" | "approved"
+  >("all");
+  const [moderatingId, setModeratingId] = useState<string | null>(null);
 
   function flash(message: string) {
     setNotice(message);
@@ -249,6 +253,46 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
     }
   }
 
+  const pendingCount = items.filter(
+    (item) => item.status === "pending"
+  ).length;
+  const approvedCount = items.filter(
+    (item) => item.status === "approved"
+  ).length;
+  const visibleItems = items.filter(
+    (item) => statusFilter === "all" || item.status === statusFilter
+  );
+
+  async function handleStatus(id: string, status: "pending" | "approved") {
+    setError(null);
+    setModeratingId(id);
+    try {
+      const res = await fetch(`/api/kols/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "Failed to update status.");
+        return;
+      }
+      const saved = data.kol as PublicKol;
+      setItems((prev) =>
+        prev.map((item) => (item.id === saved.id ? saved : item))
+      );
+      flash(
+        status === "approved"
+          ? "Profile approved."
+          : "Profile moved back to pending."
+      );
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setModeratingId(null);
+    }
+  }
+
   return (
     <main className="relative min-h-screen">
       <header className="sticky top-0 z-20 border-b border-border bg-bg">
@@ -287,8 +331,34 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
             <h2 className="display mt-2 text-3xl">
               {items.length} KOL{items.length === 1 ? "" : "s"}
             </h2>
+            <p className="mt-1 text-xs text-text-4">
+              {pendingCount} pending approval · {approvedCount} approved
+            </p>
           </div>
           <span className="chip">Sorted A–Z</span>
+        </div>
+
+        <div className="mt-4 inline-flex flex-wrap rounded-full border border-border bg-bg-2/80 p-1">
+          {(
+            [
+              { key: "all", label: "All", count: items.length },
+              { key: "pending", label: "Pending", count: pendingCount },
+              { key: "approved", label: "Approved", count: approvedCount },
+            ] as const
+          ).map(({ key, label, count }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setStatusFilter(key)}
+              className={`rounded-full px-3 py-1.5 text-[0.7rem] font-semibold transition-colors ${
+                statusFilter === key
+                  ? "bg-white text-[#141414]"
+                  : "text-text-3 hover:text-text"
+              }`}
+            >
+              {label} ({count})
+            </button>
+          ))}
         </div>
 
         {notice && (
@@ -302,14 +372,27 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
           </p>
         )}
 
-        {items.length === 0 ? (
+        {visibleItems.length === 0 ? (
           <div className="card-flat mt-6 px-6 py-16 text-center text-text-3">
-            No KOLs have registered yet.
+            {items.length === 0
+              ? "No KOLs have registered yet."
+              : statusFilter === "pending"
+                ? "No profiles waiting for approval."
+                : "No approved profiles yet."}
           </div>
         ) : (
           <ul className="mt-6 space-y-3">
-            {items.map((kol) => {
+            {visibleItems.map((kol) => {
               const isEditing = editingId === kol.id && form !== null;
+              const statusChip = (
+                <span
+                  className={`chip ${
+                    kol.status === "approved" ? "chip-success" : "chip-web3"
+                  }`}
+                >
+                  {kol.status === "approved" ? "Approved" : "Pending"}
+                </span>
+              );
               return (
                 <li key={kol.id} className="card-flat p-5">
                   {isEditing && form ? (
@@ -317,6 +400,7 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <h3 className="display text-xl">{kol.nickname}</h3>
                         <span className="chip chip-si">{kol.category}</span>
+                        {statusChip}
                       </div>
                       <KolFields
                         value={form}
@@ -349,6 +433,7 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                           <div className="flex flex-wrap items-center gap-2.5">
                             <h3 className="display text-xl">{kol.nickname}</h3>
                             <span className="chip chip-si">{kol.category}</span>
+                            {statusChip}
                           </div>
                           {kol.bio && (
                             <p className="mt-2 max-w-2xl text-sm text-text-2">
@@ -392,6 +477,29 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                       </div>
 
                       <div className="mt-4 flex flex-wrap gap-2">
+                        {kol.status === "pending" ? (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => handleStatus(kol.id, "approved")}
+                            disabled={moderatingId === kol.id}
+                          >
+                            {moderatingId === kol.id
+                              ? "Approving…"
+                              : "Approve"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => handleStatus(kol.id, "pending")}
+                            disabled={moderatingId === kol.id}
+                          >
+                            {moderatingId === kol.id
+                              ? "Updating…"
+                              : "Unapprove"}
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="btn btn-ghost btn-sm"

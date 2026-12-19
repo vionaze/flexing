@@ -60,7 +60,9 @@ export type LogAction =
   | "kol_logout"
   | "kol_admin_login"
   | "kol_admin_login_failed"
-  | "kol_admin_logout";
+  | "kol_admin_logout"
+  | "kol_approve"
+  | "kol_unapprove";
 
 export interface LogEntry {
   timestamp: string;
@@ -88,10 +90,14 @@ export interface KolSocial {
   url: string;
 }
 
+export type KolStatus = "pending" | "approved";
+
 export interface KolProfile {
   id: string;
   nickname: string;
   category: string;
+  /** Baru tampil di roster/agency setelah admin approve. */
+  status: KolStatus;
   bio?: string;
   socials: KolSocial[];
   rates: KolRates;

@@ -8,10 +8,10 @@ Platform portfolio dual-track: **Super Intelligence (SI)** dan **WEB3/Crypto**.
 - Studio privat di `/adminku` (login + proteksi proxy) — tidak ditautkan dari halaman publik
 - Tambah porto cukup dengan **paste URL** — AI otomatis menyiapkan judul, deskripsi, tag, dan thumbnail
 - Halaman **KOL roster** di `/kols`: daftar KOL AI di bawah manajemen FEYBER
-  - Registrasi mandiri di `/kols/daftar` — isi nickname, social media, kategori, dan rate range per format
+  - Registrasi mandiri di `/kols/daftar` — profil masuk sebagai **pending** sampai di-approve admin
   - KOL membuka/edit/hapus profilnya sendiri di `/kols/profil` memakai nickname + password pribadi
   - Tampilan **Agency** (daftar compact A–Z): pilih KOL, tipe posting, dan harga penawaran, lalu kirim brief via email atau WhatsApp
-  - Admin KOL di `/kols/admin`
+  - Admin KOL di `/kols/admin`: approve/unapprove, edit, dan hapus profil
   - Profil KOL disimpan di **PostgreSQL**; login/registrasi dilindungi rate limit + CAPTCHA ALTCHA
 - Data porto tersimpan sebagai `data/portfolio.json` (bisa di-commit ke Git)
 - Semua aksi tercatat di `data/LOG.md` — audit trail bisa di-track lewat git history GitHub

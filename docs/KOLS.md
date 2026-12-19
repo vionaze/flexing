@@ -7,10 +7,10 @@ profilnya dengan password pribadi, dan agency bisa menyusun brief hiring.
 
 | Route | Fungsi |
 |---|---|
-| `/kols` | Halaman publik roster + mode **Agency · hire** (compact list A–Z) |
+| `/kols` | Halaman publik roster + mode **Agency · hire** (compact list A–Z) — hanya profil **approved** |
 | `/kols/daftar` | Registrasi KOL: nickname, kategori, bio, social media, rate range, password, CAPTCHA |
 | `/kols/profil` | Pintu masuk KOL (nickname/username + password + CAPTCHA) sekaligus editor profil |
-| `/kols/admin` | Login admin KOL (password + CAPTCHA) & dashboard edit/delete semua profil |
+| `/kols/admin` | Login admin KOL (password + CAPTCHA); dashboard approve/unapprove, edit, delete semua profil |
 | `/si`, `/web3` | Portfolio tetap seperti sebelumnya |
 
 Navbar publik sekarang punya tautan **KOLs**.
@@ -19,20 +19,24 @@ Endpoint API penting:
 
 | Endpoint | Fungsi |
 |---|---|
-| `GET /api/kols` | Daftar profil publik (tanpa `password_hash`) |
-| `POST /api/kols` | Registrasi KOL (rate limit + CAPTCHA) |
+| `GET /api/kols` | Daftar profil **approved** untuk publik (tanpa `password_hash`) |
+| `GET /api/kols/[id]` | Detail profil approved (pending dianggap 404) |
+| `POST /api/kols` | Registrasi KOL; hasilnya `pending` (rate limit + CAPTCHA) |
 | `POST /api/kols/auth/login` | Login KOL (rate limit + CAPTCHA) |
 | `POST /api/kols/admin/login` | Login admin KOL (rate limit + CAPTCHA) |
 | `GET /api/kols/captcha/challenge` | Challenge ALTCHA untuk form |
-| `PATCH/DELETE /api/kols/[id]` | Edit/hapus profil; butuh session KOL pemilik atau admin |
+| `PATCH /api/kols/[id]` | Edit profil; butuh session KOL pemilik atau admin |
+| `DELETE /api/kols/[id]` | Hapus profil; butuh session KOL pemilik atau admin |
+| `PATCH /api/kols/[id]/status` | Approve/unapprove (khusus admin KOL) |
 
 ## Data & model
 
 Profil KOL sekarang disimpan di **PostgreSQL** (database `feyber_kols`), bukan
 lagi di file JSON. Schema ada di `scripts/kols-schema.sql`.
 
-- `kol_profiles` — `id uuid`, `nickname`, `category`, `bio`, `socials jsonb`,
-  `rates jsonb`, `password_hash`, `created_at`, `updated_at`.
+- `kol_profiles` — `id uuid`, `nickname`, `category`, `status`, `bio`,
+  `socials jsonb`, `rates jsonb`, `password_hash`, `created_at`, `updated_at`.
+  `status` = `pending` | `approved` (default `pending`).
 - Unique index `lower(btrim(nickname))` → nickname unik, case-insensitive.
 - `kol_rate_limits` — bucket fixed-window rate limit (Key di-hash SHA-256).
 - `kol_altcha_used` — nonce ALTCHA yang sudah dipakai (pencegahan replay).
@@ -48,6 +52,7 @@ Detail model:
   sebagai `Nickname / username`.
 - Password disimpan sebagai hash bcrypt cost 12. `password_hash` tidak pernah
   dikirim ke klien (semua respons memakai `PublicKol`).
+- Import dari `data/kols.json` lama masuk sebagai `pending` (default kolom).
 
 File lama `data/kols.json` sudah tidak dibaca/ditulis aplikasi. File itu hanya
 sumber migrasi; import dengan:
@@ -58,6 +63,22 @@ npm run kols:import    # import data/kols.json ke Postgres (idempotent per id)
 ```
 
 `data/kols.json` tetap di-ignore Git (berisi password hash lama).
+
+## Approval workflow
+
+- Setiap profil baru masuk dengan **`status = pending`** dan **belum tampil** di
+  `/kols` (roster maupun agency) serta `GET /api/kols`; endpoint detail publik
+  mengembalikan 404.
+- Admin membuka `/kols/admin`, filter **Pending**, lalu klik **Approve**. Status
+  berubah menjadi `approved` dan profil langsung tampil di publik.
+- Admin bisa klik **Unapprove** kapan saja: status kembali `pending` dan profil
+  hilang dari roster/agency.
+- KOL tetap bisa login, edit, dan hapus profil saat pending. Halaman profil
+  menampilkan status (`Pending approval` / `Approved`).
+- Edit profil oleh KOL setelah approved **tidak** otomatis membatalkan approval;
+  admin bisa unapprove manual bila perlu review ulang.
+- Aksi approve/unapprove tercatat di `data/LOG.md` sebagai `kol_approve` /
+  `kol_unapprove` dengan actor `kols-admin`.
 
 ## Auth
 

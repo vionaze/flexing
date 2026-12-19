@@ -257,6 +257,21 @@ function KolEditor({ kol }: { kol: PublicKol }) {
         </div>
       </div>
 
+      <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-bg-2/60 px-4 py-3">
+        <span
+          className={`chip ${
+            kol.status === "approved" ? "chip-success" : "chip-web3"
+          }`}
+        >
+          {kol.status === "approved" ? "Approved" : "Pending approval"}
+        </span>
+        <p className="text-xs text-text-3">
+          {kol.status === "approved"
+            ? "Your profile is live on the roster and agency page."
+            : "Your profile is hidden from the roster and agency page until admin approves it."}
+        </p>
+      </div>
+
       <div className="mt-6 rounded-2xl border border-amber/30 bg-amber-soft p-4">
         <p className="text-sm font-semibold text-amber-hot">
           Keep your nickname and password safe.

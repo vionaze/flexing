@@ -93,16 +93,17 @@ export function KolsRegisterForm() {
     return (
       <section className="relative z-10 mx-auto w-full max-w-2xl px-6 py-12 md:py-16">
         <div className="card-flat p-6 sm:p-8">
-          <span className="chip chip-success">Profile saved</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="chip chip-success">Profile saved</span>
+            <span className="chip chip-web3">Pending approval</span>
+          </div>
           <h1 className="display mt-5 text-3xl sm:text-4xl">
-            You&apos;re on the roster, {created.nickname}.
+            Profile saved, {created.nickname}.
           </h1>
           <p className="mt-3 text-text-2">
-            Your profile is already visible on{" "}
-            <Link href="/kols" className="text-text underline decoration-border-strong underline-offset-4">
-              the KOL roster
-            </Link>
-            . You can open it right away without typing your password again.
+            Your profile is saved and now waiting for admin approval. It will
+            appear on the KOL roster and agency page once approved. You can open
+            it right away without typing your password again.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-bg-2/60 px-4 py-3">
@@ -177,8 +178,9 @@ export function KolsRegisterForm() {
         </span>
       </h1>
       <p className="mt-3 max-w-xl text-text-2">
-        Tell agencies what you create and your rates. Your profile goes live on
-        the KOL roster as soon as you save it.
+        Tell agencies what you create and your rates. After you save, admin
+        will review your profile before it appears on the roster and agency
+        page.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
