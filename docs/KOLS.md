@@ -69,6 +69,8 @@ npm run kols:import    # import data/kols.json ke Postgres (idempotent per id)
 - Setiap profil baru masuk dengan **`status = pending`** dan **belum tampil** di
   `/kols` (roster maupun agency) serta `GET /api/kols`; endpoint detail publik
   mengembalikan 404.
+- Setelah submit, layar sukses menampilkan status `Pending admin approval` dan
+  notice **Not public yet**: profil belum tampil di roster/agency sampai di-approve.
 - Admin membuka `/kols/admin`, filter **Pending**, lalu klik **Approve**. Status
   berubah menjadi `approved` dan profil langsung tampil di publik.
 - Admin bisa klik **Unapprove** kapan saja: status kembali `pending` dan profil

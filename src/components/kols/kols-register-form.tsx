@@ -95,16 +95,22 @@ export function KolsRegisterForm() {
         <div className="card-flat p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <span className="chip chip-success">Profile saved</span>
-            <span className="chip chip-web3">Pending approval</span>
+            <span className="chip chip-web3">Pending admin approval</span>
           </div>
           <h1 className="display mt-5 text-3xl sm:text-4xl">
             Profile saved, {created.nickname}.
           </h1>
           <p className="mt-3 text-text-2">
-            Your profile is saved and now waiting for admin approval. It will
-            appear on the KOL roster and agency page once approved. You can open
-            it right away without typing your password again.
+            Admin will review your profile before it goes live.
           </p>
+          <div className="mt-5 rounded-2xl border border-aura/35 bg-si-soft p-4">
+            <p className="text-sm font-semibold text-aura">Not public yet.</p>
+            <p className="mt-1 text-xs leading-relaxed text-text-2">
+              Your profile will appear on the KOL roster and agency page only
+              after FEYBER approves it. You can open and edit it right now
+              without typing your password again.
+            </p>
+          </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-bg-2/60 px-4 py-3">
             <span className="label !text-text-3">Your username</span>
