@@ -15,13 +15,13 @@ function PasswordWarning() {
   return (
     <div className="rounded-2xl border border-amber/35 bg-amber-soft p-4">
       <p className="text-sm font-semibold text-amber-hot">
-        Save this password. We can&apos;t recover it.
+        Save your nickname and password.
       </p>
       <p className="mt-1 text-xs leading-relaxed text-text-2">
-        This password is the only key to open, edit, or delete your KOL profile.
-        We only store a hashed version — not the password itself — so if you
-        lose it, you&apos;ll have to ask us to remove your profile and register
-        again.
+        Your nickname is your login username. You&apos;ll need both it and your
+        password to open, edit, or delete your KOL profile. We only store a
+        hashed version of the password and can&apos;t recover it, so if you lose
+        it, ask us to remove the profile and register again.
       </p>
     </div>
   );
@@ -92,7 +92,14 @@ export function KolsRegisterForm() {
             . You can open it right away without typing your password again.
           </p>
 
-          <div className="mt-6">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-bg-2/60 px-4 py-3">
+            <span className="label !text-text-3">Your username</span>
+            <span className="font-mono text-sm text-text">
+              {created.nickname}
+            </span>
+          </div>
+
+          <div className="mt-4">
             <PasswordWarning />
           </div>
 
@@ -103,7 +110,7 @@ export function KolsRegisterForm() {
               onChange={(e) => setAcknowledged(e.target.checked)}
               className="mt-0.5 h-4 w-4 accent-[var(--amber)]"
             />
-            <span>I have saved my password somewhere safe.</span>
+            <span>I have saved my nickname and password somewhere safe.</span>
           </label>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -187,6 +194,7 @@ export function KolsRegisterForm() {
               </label>
               <input
                 id="register-password"
+                name="password"
                 className="field"
                 type="password"
                 value={password}
@@ -206,6 +214,7 @@ export function KolsRegisterForm() {
               </label>
               <input
                 id="register-password-confirm"
+                name="passwordConfirm"
                 className="field"
                 type="password"
                 value={confirm}

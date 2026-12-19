@@ -9,7 +9,7 @@ profilnya dengan password pribadi, dan agency bisa menyusun brief hiring.
 |---|---|
 | `/kols` | Halaman publik roster + mode **Agency · hire** (compact list A–Z) |
 | `/kols/daftar` | Registrasi KOL: nickname, kategori, bio, social media, rate range, password |
-| `/kols/profil` | Pintu masuk KOL (nickname + password) sekaligus editor profil (save / edit / delete) |
+| `/kols/profil` | Pintu masuk KOL (nickname/username + password) sekaligus editor profil (save / edit / delete) |
 | `/kols/admin` | Login & dashboard admin KOL (edit / delete semua profil) |
 | `/si`, `/web3` | Portfolio tetap seperti sebelumnya |
 
@@ -45,7 +45,9 @@ Disimpan di `data/kols.json`:
   `max >= min`. Tampilan publik: `$50-$100` (atau `$50` jika sama).
 - Kategori saat ini hanya `AI` (`KOL_CATEGORIES` di `src/lib/types.ts`).
   Tambah kategori baru cukup dari konstanta itu.
-- KOL selalu memakai 1 profil per nickname (unik, case-insensitive).
+- KOL selalu memakai 1 profil per nickname (unik, case-insensitive). Field
+  `nickname` berfungsi sebagai **username** untuk login; UI menampilkannya
+  sebagai `Nickname / username`.
 - Password disimpan sebagai hash bcrypt cost 12. `passwordHash` tidak pernah
   dikirim ke klien (API memakai `PublicKol`).
 - `data/kols.json` **di-ignore Git** karena berisi password hash + data pribadi.
@@ -56,13 +58,32 @@ Disimpan di `data/kols.json`:
 - **KOL**: memilih password sendiri saat registrasi. Setelah registrasi, cookie
   session (`feyber_kol_session`, JWT, 30 hari) langsung aktif sehingga save/edit/
   delete bisa dilakukan tanpa login ulang. Setelah itu, `/kols/profil` dibuka
-  dengan nickname + password. Tidak ada reset password: password adalah
-  satu-satunya kunci. Peringatan ditampilkan setelah registrasi (dengan checkbox
-  konfirmasi) dan di halaman edit profil.
+  dengan **nickname (username) + password**. Tidak ada reset password: password
+  adalah satu-satunya kunci. Peringatan untuk menyimpan nickname + password
+  ditampilkan setelah registrasi (dengan checkbox konfirmasi), di form, dan di
+  halaman edit profil.
 - **Admin KOL**: password hanya dari env `KOLS_ADMIN_HASH` (bcrypt). Cookie
   terpisah (`feyber_kols_admin`, 7 hari), tidak memberi akses ke `/adminku`.
 - **Admin studio**: tetap memakai `AUTH_ADMIN_HASH` + cookie `flexing_session`.
 - Cookie memakai `httpOnly`, `sameSite=lax`, dan `secure` di production.
+
+## Penyimpanan & keamanan
+
+- Data KOL disimpan sebagai file JSON `data/kols.json` di server, **bukan
+  database**. File ini berisi password hash + data pribadi, mode 600, di-ignore
+  Git, dan backup-nya terpisah.
+- Password hanya disimpan sebagai hash bcrypt; API tidak pernah mengembalikan
+  `passwordHash`. Password admin KOL hanya disimpan sebagai hash di env
+  `KOLS_ADMIN_HASH`.
+- Session KOL dan admin memakai JWT `httpOnly`, `secure`, `sameSite=lax` dengan
+  cookie berbeda. Otorisasi edit/delete dicek di server: KOL hanya profilnya
+  sendiri, admin semua profil.
+- Input divalidasi di server: kategori allowlist, URL social http/https, rate
+  integer dengan `max >= min`, nickname unik case-insensitive, dan bio terbatas.
+- Untuk keamanan produksi, disarankan memasang rate limit/WAF Cloudflare pada
+  endpoint login + registrasi, backup berkala `data/kols.json`, dan ganti
+  password admin secara berkala. Jika butuh multi-instance atau skala besar,
+  pindahkan data ke database (Postgres).
 
 ## Alur Agency
 

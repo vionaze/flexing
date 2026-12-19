@@ -52,25 +52,27 @@ function KolLogin() {
         Open your profile
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-text-2">
-        Use the nickname and password you saved when you registered. No account
-        login needed.
+        Use your nickname (which is also your username) and your password. Both
+        are required.
       </p>
 
       <div className="card-flat mt-7 p-6 sm:p-7">
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <p className="label !text-text-4">Username &amp; password</p>
+        <form onSubmit={handleSubmit} className="mt-4 space-y-5">
           <div>
             <label
               htmlFor="kol-login-nickname"
               className="label mb-2 block !text-text-3"
             >
-              Nickname
+              Nickname / username
             </label>
             <input
               id="kol-login-nickname"
+              name="username"
               className="field"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              placeholder="Your nickname"
+              placeholder="Your nickname (username)"
               autoComplete="username"
               required
             />
@@ -84,6 +86,7 @@ function KolLogin() {
             </label>
             <input
               id="kol-login-password"
+              name="password"
               className="field"
               type="password"
               value={password}
@@ -168,6 +171,7 @@ function KolEditor({ kol }: { kol: PublicKol }) {
       }
 
       flash("Profile saved.");
+      router.refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -238,11 +242,12 @@ function KolEditor({ kol }: { kol: PublicKol }) {
 
       <div className="mt-6 rounded-2xl border border-amber/30 bg-amber-soft p-4">
         <p className="text-sm font-semibold text-amber-hot">
-          Keep your password safe.
+          Keep your nickname and password safe.
         </p>
         <p className="mt-1 text-xs leading-relaxed text-text-2">
-          We can&apos;t recover it. If you lose it, you won&apos;t be able to
-          open this profile again — contact me@feyber.asia if that happens.
+          Your nickname is your login username. You&apos;ll need it together
+          with your password to open this profile again. We can&apos;t recover a
+          lost password — contact me@feyber.asia if that happens.
         </p>
       </div>
 

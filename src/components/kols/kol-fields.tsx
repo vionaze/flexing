@@ -73,7 +73,7 @@ export function KolFields({
             htmlFor={`${idPrefix}-nickname`}
             className="label mb-2 block !text-text-3"
           >
-            Nickname / display name
+            Nickname / username
           </label>
           <input
             id={`${idPrefix}-nickname`}
@@ -82,11 +82,20 @@ export function KolFields({
             onChange={(e) =>
               onChange({ ...value, nickname: e.target.value })
             }
-            placeholder="e.g. feyber"
+            placeholder="e.g. aiko"
             maxLength={50}
             autoComplete="off"
+            aria-describedby={`${idPrefix}-nickname-hint`}
             required
           />
+          <p
+            id={`${idPrefix}-nickname-hint`}
+            className="mt-1.5 text-xs leading-relaxed text-text-4"
+          >
+            This is also your login username. You&apos;ll need it together with
+            your password to open this profile later. If you change it, use the
+            new nickname next time.
+          </p>
         </div>
         <div>
           <label
