@@ -19,10 +19,10 @@ function PasswordWarning() {
         Save your nickname and password.
       </p>
       <p className="mt-1 text-xs leading-relaxed text-text-2">
-        Your nickname is your login username. You&apos;ll need both it and your
-        password to open, edit, or delete your KOL profile. We only store a
-        hashed version of the password and can&apos;t recover it, so if you lose
-        it, ask us to remove the profile and register again.
+        Your nickname is your login username — you&apos;ll need both it and your
+        password to open, edit, or delete this profile. We store only a hash and
+        can&apos;t recover it; if you lose it, ask us to remove the profile and
+        register again.
       </p>
     </div>
   );
@@ -91,82 +91,89 @@ export function KolsRegisterForm() {
 
   if (created) {
     return (
-      <section className="relative z-10 mx-auto w-full max-w-2xl px-6 py-12 md:py-16">
-        <div className="card-flat p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="chip chip-success">Profile saved</span>
-            <span className="chip chip-web3">Pending admin approval</span>
-          </div>
-          <h1 className="display mt-5 text-3xl sm:text-4xl">
-            Profile saved, {created.nickname}.
-          </h1>
-          <p className="mt-3 text-text-2">
-            Admin will review your profile before it goes live.
-          </p>
-          <div className="mt-5 rounded-2xl border border-aura/35 bg-si-soft p-4">
-            <p className="text-sm font-semibold text-aura">Not public yet.</p>
-            <p className="mt-1 text-xs leading-relaxed text-text-2">
-              Your profile will appear on the KOL roster and agency page only
-              after FEYBER approves it. You can open and edit it right now
-              without typing your password again.
-            </p>
+      <section className="relative z-10 mx-auto w-full max-w-5xl px-5 py-10 sm:px-6 md:py-14">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="chip chip-success">Profile saved</span>
+          <span className="chip chip-web3">Pending admin approval</span>
+        </div>
+        <h1 className="display mt-5 text-3xl sm:text-5xl">
+          Profile saved, {created.nickname}.
+        </h1>
+        <p className="mt-3 text-sm text-text-2">
+          Admin will review your profile before it goes live.
+        </p>
+
+        <div className="mt-7 grid gap-4 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-8">
+            <div className="bento p-5 sm:p-6">
+              <p className="text-sm font-semibold text-aura">Not public yet.</p>
+              <p className="mt-1 text-xs leading-relaxed text-text-2">
+                Your profile will appear on the KOL roster and agency page only
+                after FEYBER approves it. You can open and edit it right now
+                without typing your password again.
+              </p>
+            </div>
+
+            <div className="bento p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="label">Your username</span>
+                <span className="font-mono text-sm text-text">
+                  {created.nickname}
+                </span>
+              </div>
+
+              <div className="mt-5 border-t border-border/70 pt-4">
+                <p className="label">Your listed rates</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {KOL_RATE_TYPES.filter(({ key }) => created.rates[key]).map(
+                    ({ key, label }) => {
+                      const rate = created.rates[key];
+                      if (!rate) return null;
+                      return (
+                        <div
+                          key={key}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg-2/40 px-3.5 py-2.5 text-sm"
+                        >
+                          <span className="text-text-2">{label}</span>
+                          <span className="font-mono text-text">
+                            {formatRate(rate)}
+                          </span>
+                        </div>
+                      );
+                    }
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-bg-2/60 px-4 py-3">
-            <span className="label !text-text-3">Your username</span>
-            <span className="font-mono text-sm text-text">
-              {created.nickname}
-            </span>
-          </div>
+          <div className="lg:col-span-4">
+            <div className="bento p-5 sm:p-6">
+              <PasswordWarning />
 
-          <div className="mt-4">
-            <PasswordWarning />
-          </div>
+              <label className="mt-4 flex items-start gap-3 text-sm text-text-2">
+                <input
+                  type="checkbox"
+                  checked={acknowledged}
+                  onChange={(e) => setAcknowledged(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[var(--amber)]"
+                />
+                <span>I have saved my nickname and password somewhere safe.</span>
+              </label>
 
-          <label className="mt-5 flex items-start gap-3 text-sm text-text-2">
-            <input
-              type="checkbox"
-              checked={acknowledged}
-              onChange={(e) => setAcknowledged(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[var(--amber)]"
-            />
-            <span>I have saved my nickname and password somewhere safe.</span>
-          </label>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link
-              href="/kols/profil"
-              className={`btn btn-primary ${acknowledged ? "" : "pointer-events-none opacity-45"}`}
-              aria-disabled={!acknowledged}
-              tabIndex={acknowledged ? 0 : -1}
-            >
-              Open my profile <span aria-hidden>→</span>
-            </Link>
-            <Link href="/kols" className="btn btn-ghost">
-              Back to roster
-            </Link>
-          </div>
-
-          <div className="mt-8 border-t border-border/70 pt-5">
-            <p className="label !text-text-4">Your listed rates</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {KOL_RATE_TYPES.filter(({ key }) => created.rates[key]).map(
-                ({ key, label }) => {
-                  const rate = created.rates[key];
-                  if (!rate) return null;
-                  return (
-                    <div
-                      key={key}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-bg-2/60 px-4 py-2.5 text-sm"
-                    >
-                      <span className="text-text-2">{label}</span>
-                      <span className="font-mono text-text">
-                        {formatRate(rate)}
-                      </span>
-                    </div>
-                  );
-                }
-              )}
+              <div className="mt-5 grid gap-2">
+                <Link
+                  href="/kols/profil"
+                  className={`btn btn-primary ${acknowledged ? "" : "pointer-events-none opacity-45"}`}
+                  aria-disabled={!acknowledged}
+                  tabIndex={acknowledged ? 0 : -1}
+                >
+                  Open my profile <span aria-hidden>→</span>
+                </Link>
+                <Link href="/kols" className="btn btn-ghost">
+                  Back to roster
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -175,110 +182,107 @@ export function KolsRegisterForm() {
   }
 
   return (
-    <section className="relative z-10 mx-auto w-full max-w-3xl px-6 py-12 md:py-16">
-      <p className="label">KOL registration</p>
-      <h1 className="display mt-3 text-[clamp(2.3rem,5.2vw,3.6rem)] leading-[1.05]">
-        Join the{" "}
-        <span className="bg-gradient-to-r from-[#c084fc] to-[#fbbf24] bg-clip-text text-transparent">
-          roster
-        </span>
-      </h1>
-      <p className="mt-3 max-w-xl text-text-2">
-        Tell agencies what you create and your rates. After you save, admin
-        will review your profile before it appears on the roster and agency
-        page.
+    <section className="relative z-10 mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 md:py-14">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="label">KOL registration</p>
+          <h1 className="display mt-3 text-[clamp(2.6rem,6vw,4.4rem)] uppercase leading-[0.9]">
+            Join the <span className="text-aura">roster</span>
+          </h1>
+        </div>
+        <Link href="/kols" className="btn btn-ghost btn-sm">
+          ← Roster
+        </Link>
+      </div>
+      <p className="mt-3 max-w-md text-sm text-text-2">
+        Admin reviews every profile before it goes live.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-        <div className="card-flat p-5 sm:p-7">
-          <KolFields
-            value={form}
-            onChange={setForm}
-            disabled={pending}
-            idPrefix="register"
-          />
-        </div>
-
-        <div className="card-flat p-5 sm:p-7">
-          <h2 className="label !text-text-3">Your password</h2>
-          <p className="mt-1 text-xs text-text-4">
-            Choose your own password to open, edit, or delete this profile
-            later. Minimum 8 characters.
-          </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="register-password"
-                className="label mb-2 block !text-text-3"
-              >
-                Password
-              </label>
-              <input
-                id="register-password"
-                name="password"
-                className="field"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="new-password"
-                minLength={8}
-                required
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="register-password-confirm"
-                className="label mb-2 block !text-text-3"
-              >
-                Confirm password
-              </label>
-              <input
-                id="register-password-confirm"
-                name="passwordConfirm"
-                className="field"
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="new-password"
-                minLength={8}
-                required
+      <form onSubmit={handleSubmit} className="mt-7">
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <div className="bento p-5 sm:p-6">
+              <KolFields
+                value={form}
+                onChange={setForm}
+                disabled={pending}
+                idPrefix="register"
               />
             </div>
           </div>
-          <div className="mt-4">
-            <PasswordWarning />
+
+          <div className="space-y-4 lg:col-span-4">
+            <div className="bento p-5 sm:p-6">
+              <h2 className="label !text-text-3">Your password</h2>
+              <p className="mt-1 text-xs text-text-4">Minimum 8 characters.</p>
+              <div className="mt-3 grid gap-3">
+                <div>
+                  <label
+                    htmlFor="register-password"
+                    className="label mb-2 block !text-text-3"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="register-password"
+                    name="password"
+                    className="field"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="register-password-confirm"
+                    className="label mb-2 block !text-text-3"
+                  >
+                    Confirm password
+                  </label>
+                  <input
+                    id="register-password-confirm"
+                    name="passwordConfirm"
+                    className="field"
+                    type="password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="mt-4">
+                <PasswordWarning />
+              </div>
+            </div>
+
+            <div className="bento p-5 sm:p-6">
+              <h2 className="label !text-text-3">Human verification</h2>
+              <div className="mt-3">
+                <KolCaptcha key={captchaKey} />
+              </div>
+            </div>
+
+            {error && (
+              <p className="rounded-xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="btn btn-primary w-full"
+              disabled={pending}
+            >
+              {pending ? "Saving…" : "Save profile"}
+            </button>
           </div>
-        </div>
-
-        <div className="card-flat p-5 sm:p-7">
-          <h2 className="label !text-text-3">Human verification</h2>
-          <p className="mt-1 text-xs text-text-4">
-            Quick privacy-friendly proof-of-work check — no image puzzles.
-          </p>
-          <div className="mt-3">
-            <KolCaptcha key={captchaKey} />
-          </div>
-        </div>
-
-        {error && (
-          <p className="rounded-xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger">
-            {error}
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/kols" className="btn btn-ghost">
-            ← Back to roster
-          </Link>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={pending}
-          >
-            {pending ? "Saving…" : "Save profile"}
-          </button>
         </div>
       </form>
     </section>

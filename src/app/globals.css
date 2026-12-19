@@ -447,3 +447,162 @@ altcha-widget {
   --altcha-padding: 0.85rem 1rem;
   --altcha-shadow: none;
 }
+
+/* ============ KOL REDESIGN (scoped to /kols pages) ============ */
+/* The rest of the site keeps the existing aura theme. */
+.kols-shell {
+  color-scheme: dark;
+}
+
+.kols-shell.aura {
+  background-color: #0a0b0d;
+  background-image:
+    radial-gradient(
+      ellipse 58% 46% at 10% -8%,
+      rgba(192, 132, 252, 0.12),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 54% 42% at 94% 108%,
+      rgba(251, 191, 36, 0.08),
+      transparent 70%
+    ),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: auto, auto, 64px 64px, 64px 64px;
+}
+
+/* Blend the shared navbar into the KOL canvas. */
+.kols-shell > header {
+  background: rgba(10, 11, 13, 0.78);
+  border-color: #24262d;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.kols-shell .bento {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #24262d;
+  border-radius: 1.5rem;
+  background-color: #141519;
+  background-image:
+    radial-gradient(
+      120% 100% at 0% 0%,
+      rgba(255, 255, 255, 0.055),
+      transparent 55%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.kols-shell .bento-si {
+  background-image:
+    radial-gradient(
+      120% 110% at 8% 0%,
+      rgba(192, 132, 252, 0.16),
+      transparent 62%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0));
+}
+
+.kols-shell .bento-web3 {
+  background-image:
+    radial-gradient(
+      120% 110% at 92% 0%,
+      rgba(251, 191, 36, 0.13),
+      transparent 62%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0));
+}
+
+.kols-shell .bento-hover {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.kols-shell .bento-hover:hover {
+  transform: translateY(-2px);
+  border-color: #3a3d47;
+}
+
+.kols-shell .btn {
+  font-weight: 600;
+}
+
+.kols-shell .btn-primary {
+  background: #f3f4f6;
+  color: #0a0b0d;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 30px -18px rgba(255, 255, 255, 0.55);
+}
+
+.kols-shell .btn-primary:hover:not(:disabled) {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -18px rgba(255, 255, 255, 0.7);
+}
+
+.kols-shell .btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.kols-shell .btn-ghost {
+  background: rgba(255, 255, 255, 0.03);
+  color: #c4c7cf;
+  border-color: #24262d;
+}
+
+.kols-shell .btn-ghost:hover:not(:disabled) {
+  color: #f3f4f6;
+  border-color: #3a3d47;
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.kols-shell .field {
+  background: #0d0e12;
+  border-color: #24262d;
+}
+
+.kols-shell .field:focus {
+  border-color: #3a3d47;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.045);
+}
+
+.kols-shell .chip {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: #24262d;
+  color: #c4c7cf;
+}
+
+.kols-shell .chip-si {
+  background: rgba(192, 132, 252, 0.14);
+  border-color: rgba(192, 132, 252, 0.26);
+  color: #c084fc;
+}
+
+.kols-shell .chip-web3 {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.26);
+  color: #fbbf24;
+}
+
+.kols-shell .chip-success {
+  background: rgba(74, 222, 128, 0.1);
+  border-color: rgba(74, 222, 128, 0.26);
+  color: #4ade80;
+}
+
+.kols-shell .chip-danger {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.26);
+  color: #f87171;
+}
+
+.kols-shell .btn-primary:active:not(:disabled) {
+  box-shadow: 0 6px 18px -12px rgba(255, 255, 255, 0.45);
+}

@@ -16,7 +16,7 @@ export default async function KolsProfilePage() {
   const kol = sessionId ? await getPublicKol(sessionId) : null;
 
   return (
-    <main className="aura relative min-h-screen overflow-x-hidden">
+    <main className="aura kols-shell relative min-h-screen overflow-x-hidden">
       <Navbar active="kols" sticky lang={lang} />
       <KolsProfileClient kol={kol} />
     </main>

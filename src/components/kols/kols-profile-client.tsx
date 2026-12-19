@@ -65,13 +65,11 @@ function KolLogin() {
         Open your profile
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-text-2">
-        Use your nickname (which is also your username) and your password. Both
-        are required.
+        Use your nickname (username) and password.
       </p>
 
-      <div className="card-flat mt-7 p-6 sm:p-7">
-        <p className="label !text-text-4">Username &amp; password</p>
-        <form onSubmit={handleSubmit} className="mt-4 space-y-5">
+      <div className="bento mt-7 p-6 sm:p-7">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label
               htmlFor="kol-login-nickname"
@@ -138,7 +136,7 @@ function KolLogin() {
         >
           me@feyber.asia
         </a>{" "}
-        and we&apos;ll help you remove the old profile so you can register again.
+        to remove the profile.
       </p>
       <p className="mt-4 text-center text-sm text-text-3">
         New here?{" "}
@@ -146,7 +144,7 @@ function KolLogin() {
           href="/kols/daftar"
           className="text-text underline decoration-border-strong underline-offset-4"
         >
-          Register as a KOL
+          Register
         </Link>
       </p>
     </section>
@@ -230,17 +228,13 @@ function KolEditor({ kol }: { kol: PublicKol }) {
   }
 
   return (
-    <section className="relative z-10 mx-auto w-full max-w-3xl px-6 py-12 md:py-16">
+    <section className="relative z-10 mx-auto w-full max-w-4xl px-5 py-10 sm:px-6 md:py-14">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="label">KOL profile</p>
           <h1 className="display mt-2 text-3xl sm:text-4xl">
             {kol.nickname}
           </h1>
-          <p className="mt-2 text-sm text-text-2">
-            Edit your roster profile below. Your changes go live as soon as you
-            save.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <Link href="/kols" className="btn btn-ghost btn-sm">
@@ -252,12 +246,12 @@ function KolEditor({ kol }: { kol: PublicKol }) {
             onClick={handleLogout}
             disabled={loggingOut}
           >
-            {loggingOut ? "Closing…" : "Close profile"}
+            {loggingOut ? "Closing…" : "Log out"}
           </button>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-bg-2/60 px-4 py-3">
+      <div className="bento mt-6 flex flex-wrap items-center gap-2 px-4 py-3">
         <span
           className={`chip ${
             kol.status === "approved" ? "chip-success" : "chip-web3"
@@ -267,24 +261,24 @@ function KolEditor({ kol }: { kol: PublicKol }) {
         </span>
         <p className="text-xs text-text-3">
           {kol.status === "approved"
-            ? "Your profile is live on the roster and agency page."
-            : "Your profile is hidden from the roster and agency page until admin approves it."}
+            ? "Live on the roster and agency page."
+            : "Hidden until admin approves."}
         </p>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-amber/30 bg-amber-soft p-4">
+      <div className="mt-4 rounded-2xl border border-amber/30 bg-amber-soft p-4">
         <p className="text-sm font-semibold text-amber-hot">
           Keep your nickname and password safe.
         </p>
         <p className="mt-1 text-xs leading-relaxed text-text-2">
-          Your nickname is your login username. You&apos;ll need it together
-          with your password to open this profile again. We can&apos;t recover a
-          lost password — contact me@feyber.asia if that happens.
+          Your nickname is your login username — you&apos;ll need both it and
+          your password to open this profile. We can&apos;t recover a lost
+          password; email me@feyber.asia if that happens.
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="mt-5 space-y-5">
-        <div className="card-flat p-5 sm:p-7">
+      <form onSubmit={handleSave} className="mt-4 space-y-4">
+        <div className="bento p-5 sm:p-7">
           <KolFields
             value={form}
             onChange={setForm}
@@ -328,9 +322,8 @@ function KolEditor({ kol }: { kol: PublicKol }) {
               Delete this profile permanently?
             </p>
             <p className="mt-1 text-xs leading-relaxed text-text-2">
-              Your roster listing and access will be removed. This can&apos;t be
-              undone. You can register again with a new profile and password
-              afterwards.
+              Your listing and access will be removed permanently. You can
+              register again afterwards.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button

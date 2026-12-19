@@ -12,7 +12,7 @@ export default async function KolsRegisterPage() {
   const lang = await getLang();
 
   return (
-    <main className="aura relative min-h-screen overflow-x-hidden">
+    <main className="aura kols-shell relative min-h-screen overflow-x-hidden">
       <Navbar active="kols" sticky lang={lang} />
       <KolsRegisterForm />
     </main>

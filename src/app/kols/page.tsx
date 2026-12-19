@@ -15,7 +15,7 @@ export default async function KolsPage() {
   const [kols, lang] = await Promise.all([listPublicKols(), getLang()]);
 
   return (
-    <main className="aura relative min-h-screen overflow-x-hidden">
+    <main className="aura kols-shell relative min-h-screen overflow-x-hidden">
       <Navbar active="kols" sticky lang={lang} />
       <KolsDirectory kols={kols} />
     </main>

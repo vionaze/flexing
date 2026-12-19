@@ -78,7 +78,7 @@ function AdminLogin() {
   }
 
   return (
-    <main className="aura relative flex min-h-screen items-center justify-center overflow-hidden px-6">
+    <main className="aura kols-shell relative flex min-h-dvh items-center justify-center overflow-hidden px-5 sm:px-6">
       <div className="relative z-10 w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="flex items-center justify-center gap-2.5">
@@ -88,12 +88,9 @@ function AdminLogin() {
             <span className="label">KOL admin</span>
           </div>
           <h1 className="display mt-6 text-3xl">Roster admin</h1>
-          <p className="mt-2 text-sm text-text-3">
-            Enter the admin password to manage KOL profiles.
-          </p>
         </div>
 
-        <div className="card-flat p-7">
+        <div className="bento p-7">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
@@ -135,9 +132,7 @@ function AdminLogin() {
           </form>
         </div>
 
-        <p className="mt-8 text-center text-xs text-text-4">
-          Private area · FEYBER KOL admin
-        </p>
+        <p className="mt-8 text-center text-xs text-text-4">Private area</p>
       </div>
     </main>
   );
@@ -294,23 +289,20 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
   }
 
   return (
-    <main className="relative min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-border bg-bg">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="text-lg font-bold uppercase tracking-[0.16em]">
-                FEYBER
-              </span>
-              <span className="label">KOL admin</span>
-            </div>
-            <h1 className="mt-1 text-xl font-semibold tracking-tight">
-              Roster admin
-            </h1>
+    <main className="aura kols-shell relative min-h-dvh overflow-x-hidden">
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-bg/75 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-text shadow-[0_0_16px_rgba(255,255,255,0.55)]" />
+            <span className="text-sm font-semibold uppercase tracking-[0.22em] sm:text-base">
+              FEYBER
+            </span>
+            <span className="label">KOL admin</span>
           </div>
+          <h1 className="sr-only">Roster admin</h1>
           <div className="flex items-center gap-2">
             <Link href="/kols" className="btn btn-ghost btn-sm">
-              View /kols
+              View roster
             </Link>
             <button
               type="button"
@@ -324,21 +316,34 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-5xl px-6 py-10">
+      <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="label">Managed profiles</p>
-            <h2 className="display mt-2 text-3xl">
-              {items.length} KOL{items.length === 1 ? "" : "s"}
-            </h2>
-            <p className="mt-1 text-xs text-text-4">
-              {pendingCount} pending approval · {approvedCount} approved
-            </p>
-          </div>
+          <p className="label">Managed profiles</p>
           <span className="chip">Sorted A–Z</span>
         </div>
 
-        <div className="mt-4 inline-flex flex-wrap rounded-full border border-border bg-bg-2/80 p-1">
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="bento p-5">
+            <p className="label">Total KOLs</p>
+            <p className="mt-3 font-mono text-5xl leading-none">
+              {items.length}
+            </p>
+          </div>
+          <div className="bento p-5">
+            <p className="label">Pending</p>
+            <p className="mt-3 font-mono text-5xl leading-none text-web3">
+              {pendingCount}
+            </p>
+          </div>
+          <div className="bento p-5">
+            <p className="label">Approved</p>
+            <p className="mt-3 font-mono text-5xl leading-none text-success">
+              {approvedCount}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 inline-flex flex-wrap rounded-full border border-border bg-bg-2/70 p-1">
           {(
             [
               { key: "all", label: "All", count: items.length },
@@ -373,7 +378,7 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
         )}
 
         {visibleItems.length === 0 ? (
-          <div className="card-flat mt-6 px-6 py-16 text-center text-text-3">
+          <div className="bento mt-6 px-6 py-16 text-center text-text-3">
             {items.length === 0
               ? "No KOLs have registered yet."
               : statusFilter === "pending"
@@ -394,7 +399,7 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                 </span>
               );
               return (
-                <li key={kol.id} className="card-flat p-5">
+                <li key={kol.id} className="bento p-5">
                   {isEditing && form ? (
                     <form onSubmit={handleSave} className="space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -436,7 +441,7 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                             {statusChip}
                           </div>
                           {kol.bio && (
-                            <p className="mt-2 max-w-2xl text-sm text-text-2">
+                            <p className="line-clamp-2 mt-2 max-w-2xl text-xs text-text-3">
                               {kol.bio}
                             </p>
                           )}

@@ -92,9 +92,8 @@ export function KolFields({
             id={`${idPrefix}-nickname-hint`}
             className="mt-1.5 text-xs leading-relaxed text-text-4"
           >
-            This is also your login username. You&apos;ll need it together with
-            your password to open this profile later. If you change it, use the
-            new nickname next time.
+            Also your login username. Keep it with your password — you&apos;ll
+            need both to open this profile.
           </p>
         </div>
         <div>
@@ -135,9 +134,6 @@ export function KolFields({
             maxLength={280}
             rows={3}
           />
-          <p className="mt-1.5 text-xs text-text-4">
-            {value.bio.length}/280
-          </p>
         </div>
       </div>
 
@@ -147,7 +143,7 @@ export function KolFields({
           <div>
             <h2 className="label !text-text-3">Social media</h2>
             <p className="mt-1 text-xs text-text-4">
-              Full profile links — at least one.
+              Profile links (at least one).
             </p>
           </div>
           <button
@@ -210,11 +206,9 @@ export function KolFields({
           <div>
             <h2 className="label !text-text-3">Rates (USD)</h2>
             <p className="mt-1 text-xs text-text-4">
-              Range per format. Leave a format completely empty if you don&apos;t
-              offer it.
+              Range per format. Leave empty if not offered.
             </p>
           </div>
-          <span className="chip">from $50 to $100 → $50-$100</span>
         </div>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">

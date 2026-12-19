@@ -7,13 +7,30 @@ profilnya dengan password pribadi, dan agency bisa menyusun brief hiring.
 
 | Route | Fungsi |
 |---|---|
-| `/kols` | Halaman publik roster + mode **Agency · hire** (compact list A–Z) — hanya profil **approved** |
+| `/kols` | Halaman publik roster + toggle **Roster / Agency** (compact list A–Z) — hanya profil **approved** |
 | `/kols/daftar` | Registrasi KOL: nickname, kategori, bio, social media, rate range, password, CAPTCHA |
 | `/kols/profil` | Pintu masuk KOL (nickname/username + password + CAPTCHA) sekaligus editor profil |
 | `/kols/admin` | Login admin KOL (password + CAPTCHA); dashboard approve/unapprove, edit, delete semua profil |
 | `/si`, `/web3` | Portfolio tetap seperti sebelumnya |
 
 Navbar publik sekarang punya tautan **KOLs**.
+
+## Tampilan (redesign KOL-only, 2026-12-20)
+
+- Hanya halaman `/kols`, `/kols/daftar`, `/kols/profil`, dan `/kols/admin`
+  yang memakai tampilan baru: tema gelap dengan grid halus, bento tiles, dan
+  tombol primary putih.
+- Scope CSS lewat class `kols-shell` di page wrapper / main admin. Blok
+  `KOL REDESIGN (scoped)` ada di akhir `src/app/globals.css`. Landing, SI,
+  WEB3, studio, dan Navbar global **tidak diubah**; background header KOL
+  di-blend lewat `.kols-shell > header`.
+- Komponen KOL: header bento (`KOLs` + Register/My profile + toggle
+  Roster/Agency), roster cards bento, registrasi dua kolom (fields | password +
+  CAPTCHA), login card, dan admin dashboard dengan stat tiles + filter.
+- Copy yang dipotong: paragraf hero dan helper text yang tidak perlu. Copy
+  kritis tetap: password warning, status pending, notice **Not public yet**
+  setelah submit, dan info login nickname + password.
+- Tidak ada perubahan API, schema, auth, rate limit, CAPTCHA, approval, atau data.
 
 Endpoint API penting:
 
