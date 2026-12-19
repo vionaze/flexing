@@ -146,56 +146,88 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
       <section className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-6 pt-10 sm:px-6 sm:pb-8 sm:pt-14">
         <Reveal mount>
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-12">
-            <div className="bento bento-si flex min-h-[200px] flex-col justify-between p-6 sm:p-8 lg:col-span-8">
+            <div className="bento bento-si flex min-h-[200px] flex-col justify-between p-6 sm:p-8 lg:col-span-7">
               <p className="label">Roster · AI</p>
               <h1 className="display mt-8 text-[clamp(2.9rem,8vw,5.5rem)] uppercase leading-[0.82]">
                 KOLs
               </h1>
             </div>
 
-            <div className="bento flex min-h-[200px] flex-col justify-between p-5 sm:p-6 lg:col-span-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="chip chip-si">
-                  <span className="dot-si" /> {sorted.length} KOL
-                  {sorted.length === 1 ? "" : "s"}
-                </span>
-                <span className="label">USD</span>
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-5">
+              <div className="bento bento-si flex min-h-[130px] flex-col justify-between p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label">KOLs</p>
+                  <p className="label">USD</p>
+                </div>
+                <p className="font-mono text-5xl leading-none">
+                  {sorted.length}
+                </p>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-2">
-                <Link href="/kols/daftar" className="btn btn-primary btn-sm">
-                  Register
-                </Link>
-                <Link href="/kols/profil" className="btn btn-ghost btn-sm">
-                  My profile
-                </Link>
-              </div>
+              <Link
+                href="/kols/daftar"
+                className="bento bento-web3 bento-hover group flex min-h-[130px] flex-col justify-between p-5"
+              >
+                <p className="label">New KOL</p>
+                <div className="mt-6 flex items-end justify-between gap-3">
+                  <span className="display text-2xl leading-none">
+                    Register
+                  </span>
+                  <span
+                    aria-hidden
+                    className="text-text-4 transition-transform duration-200 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </div>
+              </Link>
 
-              <div className="mt-5 inline-flex self-start rounded-full border border-border bg-bg-2/70 p-1">
-                <button
-                  type="button"
-                  aria-pressed={mode === "roster"}
-                  onClick={() => setMode("roster")}
-                  className={`rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
-                    mode === "roster"
-                      ? "bg-white text-[#141414]"
-                      : "text-text-3 hover:text-text"
-                  }`}
-                >
-                  Roster
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={mode === "agency"}
-                  onClick={() => setMode("agency")}
-                  className={`rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
-                    mode === "agency"
-                      ? "bg-white text-[#141414]"
-                      : "text-text-3 hover:text-text"
-                  }`}
-                >
-                  Agency
-                </button>
+              <Link
+                href="/kols/profil"
+                className="bento bento-hover group flex min-h-[130px] flex-col justify-between p-5"
+              >
+                <p className="label">Access</p>
+                <div className="mt-6 flex items-end justify-between gap-3">
+                  <span className="display text-2xl leading-none">
+                    My profile
+                  </span>
+                  <span
+                    aria-hidden
+                    className="text-text-4 transition-transform duration-200 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </div>
+              </Link>
+
+              <div className="bento flex min-h-[130px] flex-col justify-between p-5">
+                <p className="label">View</p>
+                <div className="mt-6 inline-flex w-full rounded-full border border-border bg-bg-2/70 p-1">
+                  <button
+                    type="button"
+                    aria-pressed={mode === "roster"}
+                    onClick={() => setMode("roster")}
+                    className={`flex-1 rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
+                      mode === "roster"
+                        ? "bg-white text-[#141414]"
+                        : "text-text-3 hover:text-text"
+                    }`}
+                  >
+                    Roster
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mode === "agency"}
+                    onClick={() => setMode("agency")}
+                    className={`flex-1 rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
+                      mode === "agency"
+                        ? "bg-white text-[#141414]"
+                        : "text-text-3 hover:text-text"
+                    }`}
+                  >
+                    Agency
+                  </button>
+                </div>
               </div>
             </div>
           </div>
