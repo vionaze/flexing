@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { KolCaptcha } from "./kol-captcha";
 import { KolFields } from "./kol-fields";
 import {
   emptyKolForm,
@@ -35,8 +36,9 @@ export function KolsRegisterForm() {
   const [pending, setPending] = useState(false);
   const [created, setCreated] = useState<PublicKol | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
 
@@ -49,6 +51,12 @@ export function KolsRegisterForm() {
       return;
     }
 
+    const captcha = new FormData(e.currentTarget).get("altcha");
+    if (typeof captcha !== "string" || captcha.length === 0) {
+      setError("Complete the human verification first.");
+      return;
+    }
+
     setPending(true);
     try {
       const res = await fetch("/api/kols", {
@@ -57,12 +65,16 @@ export function KolsRegisterForm() {
         body: JSON.stringify({
           ...formToKolPayload(form),
           password,
+          captcha,
         }),
       });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setError(data.error ?? "Failed to save profile.");
+        if (res.status === 403 || res.status === 409 || res.status >= 500) {
+          setCaptchaKey((key) => key + 1);
+        }
         return;
       }
 
@@ -71,6 +83,7 @@ export function KolsRegisterForm() {
       setConfirm("");
     } catch {
       setError("Network error. Please try again.");
+      setCaptchaKey((key) => key + 1);
     } finally {
       setPending(false);
     }
@@ -228,6 +241,16 @@ export function KolsRegisterForm() {
           </div>
           <div className="mt-4">
             <PasswordWarning />
+          </div>
+        </div>
+
+        <div className="card-flat p-5 sm:p-7">
+          <h2 className="label !text-text-3">Human verification</h2>
+          <p className="mt-1 text-xs text-text-4">
+            Quick privacy-friendly proof-of-work check — no image puzzles.
+          </p>
+          <div className="mt-3">
+            <KolCaptcha key={captchaKey} />
           </div>
         </div>
 

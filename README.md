@@ -12,6 +12,7 @@ Platform portfolio dual-track: **Super Intelligence (SI)** dan **WEB3/Crypto**.
   - KOL membuka/edit/hapus profilnya sendiri di `/kols/profil` memakai nickname + password pribadi
   - Tampilan **Agency** (daftar compact A–Z): pilih KOL, tipe posting, dan harga penawaran, lalu kirim brief via email atau WhatsApp
   - Admin KOL di `/kols/admin`
+  - Profil KOL disimpan di **PostgreSQL**; login/registrasi dilindungi rate limit + CAPTCHA ALTCHA
 - Data porto tersimpan sebagai `data/portfolio.json` (bisa di-commit ke Git)
 - Semua aksi tercatat di `data/LOG.md` — audit trail bisa di-track lewat git history GitHub
 - Opsional: auto-commit data + log ke GitHub setiap perubahan
@@ -22,17 +23,18 @@ Platform portfolio dual-track: **Super Intelligence (SI)** dan **WEB3/Crypto**.
 |---|---|
 | Framework | Next.js 16 (App Router) + TypeScript |
 | Styling | Tailwind CSS 4 |
-| Auth | bcrypt + JWT session cookie (jose) + `proxy.ts` |
+| Auth | bcrypt + JWT session cookie (jose) + `proxy.ts` + CAPTCHA ALTCHA |
 | Scraper | cheerio |
 | AI | OpenAI-compatible chat completions (opsional) |
-| Data | File JSON + Markdown di `data/` |
+| Data | PostgreSQL (KOL) + file JSON/Markdown portfolio & log |
 
 ## Quick Start
 
 ```bash
 npm install
 cp .env.example .env.local
-# isi .env.local sesuai docs/SETUP.md
+# isi .env.local sesuai docs/SETUP.md (DATABASE_URL, ALTCHA_HMAC_SECRET, auth hash)
+npm run kols:migrate
 npm run dev
 ```
 
@@ -50,11 +52,16 @@ src/
     kols/                 # Roster KOL publik, daftar, profil, admin
     api/                  # Route handlers
   components/
-  lib/                    # auth, db, log, enrich, scrape, github, kols
+  lib/                    # auth, db, log, enrich, scrape, github, kols, pg, altcha
   proxy.ts                # Proteksi route /adminku (Next.js 16)
+scripts/
+  kols-schema.sql         # Schema PostgreSQL KOL + rate limit + ALTCHA
+  migrate-kols.mjs        # Terapkan schema
+  import-kols.mjs         # Import data/kols.json lama ke Postgres
+  backup-kols-db.sh       # Backup pg_dump harian
 data/
   portfolio.json          # Data porto
-  kols.json               # Profil KOL (berisi password hash; sengaja di-ignore Git)
+  kols.json               # (legacy) sumber import KOL, tidak dipakai runtime
   LOG.md                  # Audit trail aktivitas
 ```
 
@@ -67,4 +74,8 @@ data/
 
 - Password admin **tidak** disimpan di kode. Simpan bcrypt hash-nya di `.env.local`.
 - `.env*` sudah masuk `.gitignore` — jangan di-commit.
-- Session memakai cookie `httpOnly` + JWT yang di-sign dengan `AUTH_SECRET`.
+- Session memakai cookie `httpOnly` + JWT yang di-sign dengan `AUTH_SECRET`
+  (verifikasi dibatasi ke `HS256`).
+- Login/registrasi KOL dilindungi rate limit Postgres + CAPTCHA ALTCHA (proof-of-work).
+- Profil KOL ada di PostgreSQL; password KOL disimpan sebagai hash bcrypt dan
+  tidak pernah dikembalikan API. Lebih lengkap di [docs/KOLS.md](docs/KOLS.md).

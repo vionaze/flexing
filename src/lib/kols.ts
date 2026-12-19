@@ -1,21 +1,16 @@
-import { promises as fs } from "fs";
-import path from "path";
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
+import { getPool } from "./pg";
 import {
   KOL_CATEGORIES,
   KOL_PLATFORMS,
   KOL_RATE_TYPES,
-  type KolData,
   type KolProfile,
   type KolRateType,
   type KolRates,
   type KolSocial,
   type PublicKol,
 } from "./types";
-
-const DATA_DIR = path.join(process.cwd(), "data");
-const KOLS_PATH = path.join(DATA_DIR, "kols.json");
 
 const BCRYPT_ROUNDS = 12;
 const MAX_SOCIALS = 6;
@@ -49,66 +44,71 @@ type ParseResult =
   | { ok: true; value: KolFields }
   | { ok: false; error: string };
 
-let writeQueue: Promise<unknown> = Promise.resolve();
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Serialisasi mutasi file supaya dua registrasi bersamaan tidak saling timpa. */
-function withWriteLock<T>(fn: () => Promise<T>): Promise<T> {
-  const result = writeQueue.then(fn, fn);
-  writeQueue = result.then(
-    () => undefined,
-    () => undefined
+interface KolPublicRow {
+  id: string;
+  nickname: string;
+  category: string;
+  bio: string | null;
+  socials: KolSocial[];
+  rates: KolRates;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface KolRow extends KolPublicRow {
+  password_hash: string;
+}
+
+const PUBLIC_COLUMNS =
+  "id, nickname, category, bio, socials, rates, created_at, updated_at";
+const PROFILE_COLUMNS = `${PUBLIC_COLUMNS}, password_hash`;
+
+function sortKols<T extends { nickname: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) =>
+    a.nickname.localeCompare(b.nickname, "en", { sensitivity: "base" })
   );
-  return result;
 }
 
-async function ensureDataFile(): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    await fs.access(KOLS_PATH);
-  } catch {
-    await fs.writeFile(
-      KOLS_PATH,
-      JSON.stringify({ items: [] } satisfies KolData, null, 2),
-      { encoding: "utf8", mode: 0o600 }
-    );
-  }
+function isValidUuid(value: string): boolean {
+  return UUID_RE.test(value);
 }
 
-async function readKols(): Promise<KolProfile[]> {
-  await ensureDataFile();
-  const raw = await fs.readFile(KOLS_PATH, "utf8");
-  const parsed = JSON.parse(raw) as KolData;
-  if (!parsed || !Array.isArray(parsed.items)) {
-    throw new Error("data/kols.json tidak valid");
-  }
-  return parsed.items;
-}
-
-async function writeKols(items: KolProfile[]): Promise<void> {
-  await ensureDataFile();
-  const tmpPath = `${KOLS_PATH}.${process.pid}.tmp`;
-  await fs.writeFile(
-    tmpPath,
-    JSON.stringify({ items } satisfies KolData, null, 2),
-    { encoding: "utf8", mode: 0o600 }
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "23505"
   );
-  await fs.rename(tmpPath, KOLS_PATH);
 }
 
-function normalizeNickname(value: string): string {
-  return value.trim().toLowerCase();
+function rowToPublic(row: KolPublicRow): PublicKol {
+  return {
+    id: row.id,
+    nickname: row.nickname,
+    category: row.category,
+    bio: row.bio ?? undefined,
+    socials: row.socials,
+    rates: row.rates,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+function rowToProfile(row: KolRow): KolProfile {
+  return {
+    ...rowToPublic(row),
+    passwordHash: row.password_hash,
+  };
 }
 
 function toPublic(kol: KolProfile): PublicKol {
   const { passwordHash: _passwordHash, ...publicKol } = kol;
   void _passwordHash;
   return publicKol;
-}
-
-function sortKols<T extends { nickname: string }>(items: T[]): T[] {
-  return [...items].sort((a, b) =>
-    a.nickname.localeCompare(b.nickname, "en", { sensitivity: "base" })
-  );
 }
 
 function isHttpUrl(value: string): boolean {
@@ -296,31 +296,43 @@ export function passwordProblem(password: unknown): string | null {
 }
 
 export async function listPublicKols(): Promise<PublicKol[]> {
-  return sortKols(await readKols()).map(toPublic);
+  const { rows } = await getPool().query<KolPublicRow>(
+    `select ${PUBLIC_COLUMNS} from kol_profiles`
+  );
+  return sortKols(rows.map(rowToPublic));
 }
 
 export async function getPublicKol(id: string): Promise<PublicKol | null> {
-  const kol = (await readKols()).find((item) => item.id === id);
-  return kol ? toPublic(kol) : null;
+  if (!isValidUuid(id)) return null;
+
+  const { rows } = await getPool().query<KolPublicRow>(
+    `select ${PUBLIC_COLUMNS} from kol_profiles where id = $1`,
+    [id]
+  );
+  return rows[0] ? rowToPublic(rows[0]) : null;
 }
 
 export async function authenticateKol(
   nickname: string,
   password: string
 ): Promise<PublicKol | null> {
-  const key = normalizeNickname(nickname);
-  const kol = (await readKols()).find(
-    (item) => normalizeNickname(item.nickname) === key
+  const { rows } = await getPool().query<KolRow>(
+    `select ${PROFILE_COLUMNS}
+     from kol_profiles
+     where lower(btrim(nickname)) = lower(btrim($1))
+     limit 1`,
+    [nickname]
   );
 
-  if (!kol) {
+  const row = rows[0];
+  if (!row) {
     // Biaya bcrypt tetap dibayar supaya nickname tidak bisa ditebak lewat timing.
     await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
     return null;
   }
 
-  const ok = await bcrypt.compare(password, kol.passwordHash);
-  return ok ? toPublic(kol) : null;
+  const ok = await bcrypt.compare(password, row.password_hash);
+  return ok ? toPublic(rowToProfile(row)) : null;
 }
 
 export async function createKol(
@@ -328,71 +340,73 @@ export async function createKol(
   password: string
 ): Promise<PublicKol> {
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-  const now = new Date().toISOString();
 
-  return withWriteLock(async () => {
-    const items = await readKols();
-    const key = normalizeNickname(fields.nickname);
-    if (items.some((item) => normalizeNickname(item.nickname) === key)) {
-      throw new NicknameTakenError();
-    }
+  try {
+    const { rows } = await getPool().query<KolPublicRow>(
+      `insert into kol_profiles
+         (id, nickname, category, bio, socials, rates, password_hash)
+       values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7)
+       returning ${PUBLIC_COLUMNS}`,
+      [
+        randomUUID(),
+        fields.nickname,
+        fields.category,
+        fields.bio ?? null,
+        JSON.stringify(fields.socials),
+        JSON.stringify(fields.rates),
+        passwordHash,
+      ]
+    );
 
-    const kol: KolProfile = {
-      id: randomUUID(),
-      nickname: fields.nickname,
-      category: fields.category,
-      bio: fields.bio,
-      socials: fields.socials,
-      rates: fields.rates,
-      passwordHash,
-      createdAt: now,
-      updatedAt: now,
-    };
-    items.push(kol);
-    await writeKols(items);
-    return toPublic(kol);
-  });
+    const row = rows[0];
+    if (!row) throw new Error("Insert KOL tidak mengembalikan baris");
+    return rowToPublic(row);
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new NicknameTakenError();
+    throw error;
+  }
 }
 
 export async function updateKol(
   id: string,
   fields: KolFields
 ): Promise<PublicKol | null> {
-  return withWriteLock(async () => {
-    const items = await readKols();
-    const index = items.findIndex((item) => item.id === id);
-    if (index === -1) return null;
+  if (!isValidUuid(id)) return null;
 
-    const key = normalizeNickname(fields.nickname);
-    if (
-      items.some(
-        (item, i) => i !== index && normalizeNickname(item.nickname) === key
-      )
-    ) {
-      throw new NicknameTakenError();
-    }
+  try {
+    const { rows } = await getPool().query<KolPublicRow>(
+      `update kol_profiles
+       set nickname = $2,
+           category = $3,
+           bio = $4,
+           socials = $5::jsonb,
+           rates = $6::jsonb,
+           updated_at = now()
+       where id = $1
+       returning ${PUBLIC_COLUMNS}`,
+      [
+        id,
+        fields.nickname,
+        fields.category,
+        fields.bio ?? null,
+        JSON.stringify(fields.socials),
+        JSON.stringify(fields.rates),
+      ]
+    );
 
-    const updated: KolProfile = {
-      ...items[index],
-      nickname: fields.nickname,
-      category: fields.category,
-      bio: fields.bio,
-      socials: fields.socials,
-      rates: fields.rates,
-      updatedAt: new Date().toISOString(),
-    };
-    items[index] = updated;
-    await writeKols(items);
-    return toPublic(updated);
-  });
+    return rows[0] ? rowToPublic(rows[0]) : null;
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new NicknameTakenError();
+    throw error;
+  }
 }
 
 export async function deleteKol(id: string): Promise<boolean> {
-  return withWriteLock(async () => {
-    const items = await readKols();
-    const next = items.filter((item) => item.id !== id);
-    if (next.length === items.length) return false;
-    await writeKols(next);
-    return true;
-  });
+  if (!isValidUuid(id)) return false;
+
+  const result = await getPool().query(
+    "delete from kol_profiles where id = $1",
+    [id]
+  );
+  return (result.rowCount ?? 0) > 0;
 }

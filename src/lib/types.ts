@@ -103,10 +103,6 @@ export interface KolProfile {
 
 export type PublicKol = Omit<KolProfile, "passwordHash">;
 
-export interface KolData {
-  items: KolProfile[];
-}
-
 export const KOL_CATEGORIES = ["AI"] as const;
 
 export const KOL_PLATFORMS = [

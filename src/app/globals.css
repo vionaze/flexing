@@ -76,6 +76,7 @@
 html {
   background: var(--bg);
   color: var(--text);
+  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
@@ -425,4 +426,24 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ============ ALTCHA CAPTCHA ============ */
+altcha-widget {
+  --altcha-border-color: var(--border);
+  --altcha-border-radius: 0.9rem;
+  --altcha-border-width: 1px;
+  --altcha-color-base: var(--surface);
+  --altcha-color-base-content: var(--text);
+  --altcha-color-primary: var(--aura);
+  --altcha-color-primary-content: #1c1400;
+  --altcha-color-neutral: var(--surface-2);
+  --altcha-color-neutral-content: var(--text-2);
+  --altcha-color-success: var(--success);
+  --altcha-color-success-content: #052e16;
+  --altcha-color-error: var(--danger);
+  --altcha-color-error-content: #fff;
+  --altcha-max-width: 100%;
+  --altcha-padding: 0.85rem 1rem;
+  --altcha-shadow: none;
 }

@@ -4,7 +4,13 @@ import {
   isKolsAdminConfigured,
   verifyKolsAdminPassword,
 } from "@/lib/kol-auth";
+import { verifyAltchaPayload } from "@/lib/altcha";
 import { appendLog } from "@/lib/log";
+import {
+  consumeRateLimit,
+  getClientIp,
+  tooManyRequests,
+} from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   if (!isKolsAdminConfigured()) {
@@ -14,7 +20,20 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { password?: unknown };
+  const rateLimit = await consumeRateLimit(
+    "kols-admin-login",
+    getClientIp(request),
+    10,
+    15 * 60
+  );
+  if (!rateLimit.allowed) {
+    return tooManyRequests(
+      rateLimit,
+      "Terlalu banyak percobaan login. Coba lagi nanti."
+    );
+  }
+
+  let body: { password?: unknown; captcha?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -24,6 +43,14 @@ export async function POST(request: Request) {
   const password = typeof body.password === "string" ? body.password : "";
   if (!password) {
     return NextResponse.json({ error: "Password wajib diisi" }, { status: 400 });
+  }
+
+  const captcha = await verifyAltchaPayload(body.captcha);
+  if (!captcha.ok) {
+    return NextResponse.json(
+      { error: captcha.error ?? "Human verification failed." },
+      { status: 403 }
+    );
   }
 
   const ok = await verifyKolsAdminPassword(password);

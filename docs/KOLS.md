@@ -8,82 +8,93 @@ profilnya dengan password pribadi, dan agency bisa menyusun brief hiring.
 | Route | Fungsi |
 |---|---|
 | `/kols` | Halaman publik roster + mode **Agency · hire** (compact list A–Z) |
-| `/kols/daftar` | Registrasi KOL: nickname, kategori, bio, social media, rate range, password |
-| `/kols/profil` | Pintu masuk KOL (nickname/username + password) sekaligus editor profil (save / edit / delete) |
-| `/kols/admin` | Login & dashboard admin KOL (edit / delete semua profil) |
+| `/kols/daftar` | Registrasi KOL: nickname, kategori, bio, social media, rate range, password, CAPTCHA |
+| `/kols/profil` | Pintu masuk KOL (nickname/username + password + CAPTCHA) sekaligus editor profil |
+| `/kols/admin` | Login admin KOL (password + CAPTCHA) & dashboard edit/delete semua profil |
 | `/si`, `/web3` | Portfolio tetap seperti sebelumnya |
 
 Navbar publik sekarang punya tautan **KOLs**.
 
+Endpoint API penting:
+
+| Endpoint | Fungsi |
+|---|---|
+| `GET /api/kols` | Daftar profil publik (tanpa `password_hash`) |
+| `POST /api/kols` | Registrasi KOL (rate limit + CAPTCHA) |
+| `POST /api/kols/auth/login` | Login KOL (rate limit + CAPTCHA) |
+| `POST /api/kols/admin/login` | Login admin KOL (rate limit + CAPTCHA) |
+| `GET /api/kols/captcha/challenge` | Challenge ALTCHA untuk form |
+| `PATCH/DELETE /api/kols/[id]` | Edit/hapus profil; butuh session KOL pemilik atau admin |
+
 ## Data & model
 
-Disimpan di `data/kols.json`:
+Profil KOL sekarang disimpan di **PostgreSQL** (database `feyber_kols`), bukan
+lagi di file JSON. Schema ada di `scripts/kols-schema.sql`.
 
-```json
-{
-  "items": [
-    {
-      "id": "uuid",
-      "nickname": "feyber",
-      "category": "AI",
-      "bio": "…",
-      "socials": [{ "platform": "X / Twitter", "url": "https://x.com/…" }],
-      "rates": {
-        "post": { "min": 50, "max": 100 },
-        "pinned3d": { "min": 80, "max": 120 }
-      },
-      "passwordHash": "$2b$12$…",
-      "createdAt": "…",
-      "updatedAt": "…"
-    }
-  ]
-}
-```
+- `kol_profiles` — `id uuid`, `nickname`, `category`, `bio`, `socials jsonb`,
+  `rates jsonb`, `password_hash`, `created_at`, `updated_at`.
+- Unique index `lower(btrim(nickname))` → nickname unik, case-insensitive.
+- `kol_rate_limits` — bucket fixed-window rate limit (Key di-hash SHA-256).
+- `kol_altcha_used` — nonce ALTCHA yang sudah dipakai (pencegahan replay).
+
+Detail model:
 
 - Format rate: `post`, `quote`, `threads`, `pinned3d` (pinned post 3 hari).
   Minimal satu format wajib diisi; min/max harus bilangan bulat USD dengan
   `max >= min`. Tampilan publik: `$50-$100` (atau `$50` jika sama).
 - Kategori saat ini hanya `AI` (`KOL_CATEGORIES` di `src/lib/types.ts`).
   Tambah kategori baru cukup dari konstanta itu.
-- KOL selalu memakai 1 profil per nickname (unik, case-insensitive). Field
-  `nickname` berfungsi sebagai **username** untuk login; UI menampilkannya
+- Field `nickname` berfungsi sebagai **username** untuk login; UI menampilkannya
   sebagai `Nickname / username`.
-- Password disimpan sebagai hash bcrypt cost 12. `passwordHash` tidak pernah
-  dikirim ke klien (API memakai `PublicKol`).
-- `data/kols.json` **di-ignore Git** karena berisi password hash + data pribadi.
-  Backup file ini terpisah dari repo.
+- Password disimpan sebagai hash bcrypt cost 12. `password_hash` tidak pernah
+  dikirim ke klien (semua respons memakai `PublicKol`).
+
+File lama `data/kols.json` sudah tidak dibaca/ditulis aplikasi. File itu hanya
+sumber migrasi; import dengan:
+
+```bash
+npm run kols:migrate   # buat/ubah schema
+npm run kols:import    # import data/kols.json ke Postgres (idempotent per id)
+```
+
+`data/kols.json` tetap di-ignore Git (berisi password hash lama).
 
 ## Auth
 
 - **KOL**: memilih password sendiri saat registrasi. Setelah registrasi, cookie
   session (`feyber_kol_session`, JWT, 30 hari) langsung aktif sehingga save/edit/
   delete bisa dilakukan tanpa login ulang. Setelah itu, `/kols/profil` dibuka
-  dengan **nickname (username) + password**. Tidak ada reset password: password
-  adalah satu-satunya kunci. Peringatan untuk menyimpan nickname + password
-  ditampilkan setelah registrasi (dengan checkbox konfirmasi), di form, dan di
-  halaman edit profil.
-- **Admin KOL**: password hanya dari env `KOLS_ADMIN_HASH` (bcrypt). Cookie
-  terpisah (`feyber_kols_admin`, 7 hari), tidak memberi akses ke `/adminku`.
+  dengan **nickname (username) + password + CAPTCHA**. Tidak ada reset password:
+  password adalah satu-satunya kunci.
+- **Admin KOL**: password hanya dari env `KOLS_ADMIN_HASH` (bcrypt), plus CAPTCHA.
+  Cookie terpisah (`feyber_kols_admin`, 7 hari), tidak memberi akses ke `/adminku`.
 - **Admin studio**: tetap memakai `AUTH_ADMIN_HASH` + cookie `flexing_session`.
 - Cookie memakai `httpOnly`, `sameSite=lax`, dan `secure` di production.
+- Verifikasi JWT dibatasi ke algoritma `HS256`.
 
-## Penyimpanan & keamanan
+## Rate limit & CAPTCHA
 
-- Data KOL disimpan sebagai file JSON `data/kols.json` di server, **bukan
-  database**. File ini berisi password hash + data pribadi, mode 600, di-ignore
-  Git, dan backup-nya terpisah.
-- Password hanya disimpan sebagai hash bcrypt; API tidak pernah mengembalikan
-  `passwordHash`. Password admin KOL hanya disimpan sebagai hash di env
-  `KOLS_ADMIN_HASH`.
-- Session KOL dan admin memakai JWT `httpOnly`, `secure`, `sameSite=lax` dengan
-  cookie berbeda. Otorisasi edit/delete dicek di server: KOL hanya profilnya
-  sendiri, admin semua profil.
-- Input divalidasi di server: kategori allowlist, URL social http/https, rate
-  integer dengan `max >= min`, nickname unik case-insensitive, dan bio terbatas.
-- Untuk keamanan produksi, disarankan memasang rate limit/WAF Cloudflare pada
-  endpoint login + registrasi, backup berkala `data/kols.json`, dan ganti
-  password admin secara berkala. Jika butuh multi-instance atau skala besar,
-  pindahkan data ke database (Postgres).
+Semua endpoint sensitif KOL dilindungi berlapis:
+
+| Aksi | Rate limit (per IP) | CAPTCHA |
+|---|---|---|
+| Registrasi KOL | 10 / jam | ALTCHA |
+| Login KOL | 30 / 10 menit | ALTCHA |
+| Login admin KOL | 10 / 15 menit | ALTCHA |
+
+- Rate limit disimpan di Postgres (`kol_rate_limits`) dan mengembalikan HTTP
+  `429` + header `Retry-After`. IP diambil dari `cf-connecting-ip`/`x-forwarded-for`
+  lalu di-hash sebelum disimpan.
+- CAPTCHA memakai **ALTCHA v3 self-hosted** (proof-of-work Argon2/Scrypt/PBKDF2,
+  tanpa tracking dan tanpa akun pihak ketiga). Widget di-load dinamis di client;
+  payload disimpan di hidden field `altcha` dan diverifikasi di server.
+- Payload ALTCHA ditandatangani HMAC (`ALTCHA_HMAC_SECRET`) dan nonce-nya dicatat
+  di `kol_altcha_used`, jadi payload yang sama tidak bisa dipakai dua kali.
+- Jika `ALTCHA_HMAC_SECRET` belum di-set, endpoint CAPTCHA mengembalikan `503`
+  dan form login/registrasi tidak bisa submit.
+- Header keamanan global ditambahkan lewat `next.config.ts` (`X-Frame-Options`,
+  `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS) dan
+  `x-powered-by` dimatikan.
 
 ## Alur Agency
 
@@ -95,15 +106,27 @@ chat `wa.me/6285128008805` dengan brief yang sama. Pengiriman akhir tetap
 dilakukan dari aplikasi email/WhatsApp milik pengirim (tidak ada pengiriman
 email server-side).
 
-## Operational notes
+## Backup & operasional
 
+- Backup harian database: `scripts/backup-kols-db.sh` (cron 02:30 waktu server,
+  retensi 14 hari) ke `/root/backups/feyber-kols/`. Restore:
+  ```bash
+  sudo -u postgres pg_restore --clean --no-owner -d feyber_kols <file.dump>
+  ```
 - File audit aktivitas KOL masuk ke `data/LOG.md` (aksi `kol_*`), bukan ke
-  `data/kols.json`.
-- Tidak ada auto-commit GitHub untuk `data/kols.json` (menghindari hash password
-  masuk repo publik).
+  database KOL.
+- Tidak ada auto-commit GitHub untuk data KOL (sekarang di Postgres).
 - Jika KOL lupa password: admin dapat menghapus profil lewat `/kols/admin`, lalu
   KOL mendaftar ulang. Belum ada fitur reset password.
-- Bekali `KOLS_ADMIN_HASH` di `.env.local` server; cara generate ada di
-  [SETUP.md](SETUP.md).
+- Env wajib: `DATABASE_URL`, `KOLS_ADMIN_HASH`, `ALTCHA_HMAC_SECRET`; cara
+  generate ada di [SETUP.md](SETUP.md).
 - Validasi dan normalisasi input ada di `src/lib/kols.ts`; helper form
-  client-side ada di `src/lib/kol-form.ts`.
+  client-side ada di `src/lib/kol-form.ts`; integrasi CAPTCHA di
+  `src/lib/altcha.ts` dan `src/components/kols/kol-captcha.tsx`.
+
+## Keterbatasan saat ini
+
+- Belum ada 2FA/verifikasi email/reset password.
+- Login studio `/adminku` masih memakai password-only (di luar stack CAPTCHA KOL).
+- CAPTCHA memakai ALTCHA self-hosted; Cloudflare Turnstile bisa ditambahkan
+  sebagai provider lain bila akun Cloudflare mengizinkan.

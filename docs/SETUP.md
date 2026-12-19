@@ -8,6 +8,45 @@ Panduan konfigurasi Flexing Portfolio.
 cp .env.example .env.local
 ```
 
+### Database PostgreSQL (data KOL)
+
+Profil KOL disimpan di Postgres (bukan file JSON). Buat role + database khusus:
+
+```bash
+sudo -u postgres psql -c "CREATE ROLE feyber_kols LOGIN PASSWORD 'GANTI_PASSWORD_KUAT';"
+sudo -u postgres createdb -O feyber_kols feyber_kols
+```
+
+Isi `DATABASE_URL` di `.env.local`:
+
+```
+DATABASE_URL=postgresql://feyber_kols:GANTI_PASSWORD_KUAT@127.0.0.1:5432/feyber_kols
+```
+
+Lalu terapkan schema (butuh Node yang mendukung `--env-file-if-exists`, mis. Node 20.6+):
+
+```bash
+npm run kols:migrate
+```
+
+Kalau ada data lama di `data/kols.json`, import dengan:
+
+```bash
+npm run kols:import
+```
+
+### CAPTCHA ALTCHA
+
+Login/registrasi KOL memakai CAPTCHA proof-of-work ALTCHA self-hosted. Generate
+secret lalu isi `ALTCHA_HMAC_SECRET`:
+
+```bash
+openssl rand -hex 32
+```
+
+Nilai secret harus sama di semua instance. Tanpa secret, endpoint CAPTCHA
+mengembalikan `503` dan form KOL tidak bisa disubmit.
+
 ## 2. Generate password admin (bcrypt hash)
 
 Password admin **tidak** ditulis plaintext. Generate hash-nya:
@@ -85,8 +124,8 @@ git add data/portfolio.json data/LOG.md && git commit -m "update portfolio"
 ```
 
 > Catatan: sync otomatis hanya mencakup `data/portfolio.json` dan `data/LOG.md`.
-> `data/kols.json` (profil KOL + password hash) sengaja di-ignore Git dan tidak
-> ikut di-push. Backup file itu terpisah dari server.
+> Data KOL sekarang ada di PostgreSQL dan tidak ikut auto-commit GitHub. File
+> lama `data/kols.json` di-ignore Git dan hanya menjadi sumber import.
 
 ## 6. Jalankan
 
@@ -103,11 +142,13 @@ persisten (VPS, server sendiri, `npm start` lokal). Di serverless (mis. Vercel)
 penulisan file tidak persisten antar request — untuk itu aktifkan auto-commit
 GitHub dan/atau pindah ke database di iterasi berikutnya.
 
-Profil KOL disimpan di `data/kols.json` dan **tidak** di-commit (berisi password
-hash). Pastikan file itu ikut ter-backup bersama direktori `data/` saat backup
-VPS. Detail fitur KOL ada di [KOLS.md](KOLS.md).
+Profil KOL disimpan di PostgreSQL; jalankan `npm run kols:migrate` setelah
+deploy/pull. Backup harian bisa dipasang dengan `scripts/backup-kols-db.sh`
+(cron 02:30, retensi 14 hari, output `/root/backups/feyber-kols/`). Detail
+fitur KOL ada di [KOLS.md](KOLS.md).
 
 ## Default admin
 
-Password bawaan untuk lingkungan development sudah di-set di `.env.local`
-contoh ini. **Ganti sebelum deploy ke produksi.**
+Tidak ada password default. Generate hash sendiri dan isi `AUTH_ADMIN_HASH`
+(studio) serta `KOLS_ADMIN_HASH` (admin KOL) di `.env.local` sebelum menjalankan
+aplikasi.

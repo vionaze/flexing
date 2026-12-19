@@ -7,7 +7,13 @@ import {
   parseKolFields,
   passwordProblem,
 } from "@/lib/kols";
+import { verifyAltchaPayload } from "@/lib/altcha";
 import { appendLog } from "@/lib/log";
+import {
+  consumeRateLimit,
+  getClientIp,
+  tooManyRequests,
+} from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +23,19 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await consumeRateLimit(
+    "kol-register",
+    getClientIp(request),
+    10,
+    60 * 60
+  );
+  if (!rateLimit.allowed) {
+    return tooManyRequests(
+      rateLimit,
+      "Too many registrations from this network. Please try again later."
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -33,6 +52,16 @@ export async function POST(request: Request) {
   const passwordError = passwordProblem(password);
   if (passwordError) {
     return NextResponse.json({ error: passwordError }, { status: 400 });
+  }
+
+  const captcha = await verifyAltchaPayload(
+    (body as { captcha?: unknown }).captcha
+  );
+  if (!captcha.ok) {
+    return NextResponse.json(
+      { error: captcha.error ?? "Human verification failed." },
+      { status: 403 }
+    );
   }
 
   try {

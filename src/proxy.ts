@@ -12,7 +12,9 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
   if (!secret) return false;
 
   try {
-    await jwtVerify(token, new TextEncoder().encode(secret));
+    await jwtVerify(token, new TextEncoder().encode(secret), {
+      algorithms: ["HS256"],
+    });
     return true;
   } catch {
     return false;

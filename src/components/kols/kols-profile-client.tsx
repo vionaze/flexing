@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { KolCaptcha } from "./kol-captcha";
 import { KolFields } from "./kol-fields";
 import {
   formToKolPayload,
@@ -17,22 +18,33 @@ function KolLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    const captcha = new FormData(e.currentTarget).get("altcha");
+    if (typeof captcha !== "string" || captcha.length === 0) {
+      setError("Complete the human verification first.");
+      return;
+    }
+
     setPending(true);
 
     try {
       const res = await fetch("/api/kols/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname, password }),
+        body: JSON.stringify({ nickname, password, captcha }),
       });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setError(data.error ?? "Failed to open profile.");
+        if (res.status === 401 || res.status === 403 || res.status >= 500) {
+          setCaptchaKey((key) => key + 1);
+        }
         return;
       }
 
@@ -40,6 +52,7 @@ function KolLogin() {
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
+      setCaptchaKey((key) => key + 1);
     } finally {
       setPending(false);
     }
@@ -95,6 +108,10 @@ function KolLogin() {
               autoComplete="current-password"
               required
             />
+          </div>
+          <div>
+            <p className="label mb-2 !text-text-3">Human verification</p>
+            <KolCaptcha key={captchaKey} />
           </div>
 
           {error && (

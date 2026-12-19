@@ -1,10 +1,26 @@
 import { NextResponse } from "next/server";
 import { createKolSession } from "@/lib/kol-auth";
 import { authenticateKol } from "@/lib/kols";
+import { verifyAltchaPayload } from "@/lib/altcha";
 import { appendLog } from "@/lib/log";
+import {
+  consumeRateLimit,
+  getClientIp,
+  tooManyRequests,
+} from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
-  let body: { nickname?: unknown; password?: unknown };
+  const rateLimit = await consumeRateLimit(
+    "kol-login",
+    getClientIp(request),
+    30,
+    10 * 60
+  );
+  if (!rateLimit.allowed) {
+    return tooManyRequests(rateLimit);
+  }
+
+  let body: { nickname?: unknown; password?: unknown; captcha?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -18,6 +34,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Nickname and password are required" },
       { status: 400 }
+    );
+  }
+
+  const captcha = await verifyAltchaPayload(body.captcha);
+  if (!captcha.ok) {
+    return NextResponse.json(
+      { error: captcha.error ?? "Human verification failed." },
+      { status: 403 }
     );
   }
 

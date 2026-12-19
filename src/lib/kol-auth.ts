@@ -48,6 +48,7 @@ export async function getKolSessionId(): Promise<string | null> {
 
   try {
     const { payload } = await jwtVerify(token, getSecret(), {
+      algorithms: ["HS256"],
       audience: "kol",
     });
     if (payload.role !== "kol") return null;
@@ -82,6 +83,7 @@ export async function isKolsAdmin(): Promise<boolean> {
 
   try {
     const { payload } = await jwtVerify(token, getSecret(), {
+      algorithms: ["HS256"],
       audience: "kols-admin",
     });
     return payload.role === "kols-admin";

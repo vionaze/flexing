@@ -40,7 +40,7 @@ yarn-error.log*
 # ai settings (berisi API key)
 data/settings.json
 
-# KOL profiles (berisi password hash + data pribadi KOL; simpan di server saja)
+# Legacy KOL JSON import source (data aktif sekarang di PostgreSQL)
 data/kols.json
 
 # typescript

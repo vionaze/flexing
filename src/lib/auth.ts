@@ -53,7 +53,9 @@ export async function getSessionRole(): Promise<string | null> {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, getSecret());
+    const { payload } = await jwtVerify(token, getSecret(), {
+      algorithms: ["HS256"],
+    });
     return typeof payload.role === "string" ? payload.role : null;
   } catch {
     return null;
