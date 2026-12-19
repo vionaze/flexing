@@ -27,6 +27,8 @@ Navbar publik sekarang punya tautan **KOLs**.
 - Komponen KOL: header bento (`KOLs` + Register/My profile + toggle
   Roster/Agency), roster cards bento, registrasi dua kolom (fields | password +
   CAPTCHA), login card, dan admin dashboard dengan stat tiles + filter.
+- Select KOL memakai chevron custom dengan padding kanan `2.75rem` supaya panah
+  tidak mepet border di mobile/desktop.
 - Copy yang dipotong: paragraf hero dan helper text yang tidak perlu. Copy
   kritis tetap: password warning, status pending, notice **Not public yet**
   setelah submit, dan info login nickname + password.
