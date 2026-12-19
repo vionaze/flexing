@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { KolCaptcha } from "./kol-captcha";
 import { KolFields } from "./kol-fields";
+import { KolAvatar } from "./kol-avatar";
 import {
   emptyKolForm,
   formatRate,
@@ -115,11 +116,18 @@ export function KolsRegisterForm() {
             </div>
 
             <div className="bento p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="label">Your username</span>
-                <span className="font-mono text-sm text-text">
-                  {created.nickname}
-                </span>
+              <div className="flex items-center gap-3">
+                <KolAvatar
+                  avatar={created.avatar}
+                  name={created.nickname}
+                  size={44}
+                />
+                <div className="min-w-0">
+                  <p className="label">Your username</p>
+                  <p className="mt-0.5 truncate font-mono text-sm text-text">
+                    {created.nickname}
+                  </p>
+                </div>
               </div>
 
               <div className="mt-5 border-t border-border/70 pt-4">

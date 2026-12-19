@@ -2,6 +2,8 @@ import {
   KOL_CATEGORIES,
   KOL_PLATFORMS,
   KOL_RATE_TYPES,
+  DEFAULT_KOL_AVATAR,
+  type KolAvatarKey,
   type KolRate,
   type KolRateType,
   type KolSocial,
@@ -19,6 +21,7 @@ export type KolRateFormMap = Record<KolRateType, KolRateForm>;
 export interface KolFormState {
   nickname: string;
   category: string;
+  avatar: KolAvatarKey;
   bio: string;
   socials: KolSocial[];
   rates: KolRateFormMap;
@@ -33,6 +36,7 @@ export interface KolPayloadRate {
 export interface KolPayload {
   nickname: string;
   category: string;
+  avatar: KolAvatarKey;
   bio: string;
   socials: KolSocial[];
   rates: Partial<Record<KolRateType, KolPayloadRate>>;
@@ -50,6 +54,7 @@ export function emptyKolForm(): KolFormState {
   return {
     nickname: "",
     category: KOL_CATEGORIES[0],
+    avatar: DEFAULT_KOL_AVATAR,
     bio: "",
     socials: [{ platform: KOL_PLATFORMS[0], url: "" }],
     rates: emptyRates(),
@@ -68,6 +73,7 @@ export function kolToForm(kol: PublicKol): KolFormState {
   return {
     nickname: kol.nickname,
     category: kol.category,
+    avatar: kol.avatar,
     bio: kol.bio ?? "",
     socials:
       kol.socials.length > 0
@@ -102,6 +108,7 @@ export function formToKolPayload(form: KolFormState): KolPayload {
   return {
     nickname: form.nickname.trim(),
     category: form.category,
+    avatar: form.avatar,
     bio: form.bio.trim(),
     socials,
     rates,

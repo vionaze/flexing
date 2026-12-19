@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS kol_profiles (
   category text NOT NULL,
   status text NOT NULL DEFAULT 'pending'
     CONSTRAINT kol_profiles_status_check CHECK (status IN ('pending', 'approved')),
+  avatar text NOT NULL DEFAULT 'orbit'
+    CONSTRAINT kol_profiles_avatar_check CHECK (avatar IN ('orbit', 'amber', 'prism', 'nova', 'mint', 'grid', 'mono', 'sun')),
   bio text,
   socials jsonb NOT NULL DEFAULT '[]'::jsonb,
   rates jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -13,9 +15,25 @@ CREATE TABLE IF NOT EXISTS kol_profiles (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
--- Migrasi untuk instalasi lama yang belum punya kolom status.
+-- Migrasi untuk instalasi lama yang belum punya kolom status/avatar.
 ALTER TABLE kol_profiles
   ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'pending';
+
+ALTER TABLE kol_profiles
+  ADD COLUMN IF NOT EXISTS avatar text NOT NULL DEFAULT 'orbit';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'kol_profiles_avatar_check'
+      AND conrelid = 'kol_profiles'::regclass
+  ) THEN
+    ALTER TABLE kol_profiles
+      ADD CONSTRAINT kol_profiles_avatar_check
+      CHECK (avatar IN ('orbit', 'amber', 'prism', 'nova', 'mint', 'grid', 'mono', 'sun'));
+  END IF;
+END $$;
 
 DO $$
 BEGIN

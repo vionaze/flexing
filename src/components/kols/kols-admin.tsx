@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KolCaptcha } from "./kol-captcha";
 import { KolFields } from "./kol-fields";
+import { KolAvatar } from "./kol-avatar";
 import {
   formatRate,
   formToKolPayload,
@@ -436,6 +437,11 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2.5">
+                            <KolAvatar
+                              avatar={kol.avatar}
+                              name={kol.nickname}
+                              size={40}
+                            />
                             <h3 className="display text-xl">{kol.nickname}</h3>
                             <span className="chip chip-si">{kol.category}</span>
                             {statusChip}

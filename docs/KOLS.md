@@ -29,6 +29,11 @@ Navbar publik sekarang punya tautan **KOLs**.
   CAPTCHA), login card, dan admin dashboard dengan stat tiles + filter.
 - Header KOL memakai grid 7/5: title tile + 2x2 control tiles berukuran besar
   (count KOL violet, Register amber, My profile, toggle Roster/Agency).
+- Setiap profil punya **default PFP** dengan 8 pilihan (`KOL_AVATARS` di
+  `src/lib/types.ts`). Avatar menampilkan inisial nickname dan bisa dipilih lewat
+  radio picker di `KolFields` — dipakai saat registrasi, edit KOL, dan edit admin.
+  Avatar tampil di roster cards, list agency, header editor, dashboard admin,
+  serta layar sukses registrasi.
 - Select KOL memakai chevron custom dengan padding kanan `2.75rem` supaya panah
   tidak mepet border di mobile/desktop.
 - Copy yang dipotong: paragraf hero dan helper text yang tidak perlu. Copy
@@ -55,9 +60,13 @@ Endpoint API penting:
 Profil KOL sekarang disimpan di **PostgreSQL** (database `feyber_kols`), bukan
 lagi di file JSON. Schema ada di `scripts/kols-schema.sql`.
 
-- `kol_profiles` — `id uuid`, `nickname`, `category`, `status`, `bio`,
+- `kol_profiles` — `id uuid`, `nickname`, `category`, `status`, `avatar`, `bio`,
   `socials jsonb`, `rates jsonb`, `password_hash`, `created_at`, `updated_at`.
   `status` = `pending` | `approved` (default `pending`).
+- `avatar` = key default PFP: `orbit`, `amber`, `prism`, `nova`, `mint`, `grid`,
+  `mono`, `sun` (default `orbit`). Migrasi `npm run kols:migrate` mengisi profil
+  lama dengan `orbit`. `POST` tanpa `avatar` memakai default; `PATCH` tanpa
+  `avatar` mempertahankan nilai lama (`COALESCE`).
 - Unique index `lower(btrim(nickname))` → nickname unik, case-insensitive.
 - `kol_rate_limits` — bucket fixed-window rate limit (Key di-hash SHA-256).
 - `kol_altcha_used` — nonce ALTCHA yang sudah dipakai (pencegahan replay).

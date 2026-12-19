@@ -9,6 +9,7 @@ import {
   type PublicKol,
 } from "@/lib/types";
 import { formatRate } from "@/lib/kol-form";
+import { KolAvatar } from "./kol-avatar";
 
 const HIRE_EMAIL = "me@feyber.asia";
 const HIRE_WHATSAPP = "6285128008805";
@@ -33,10 +34,6 @@ function defaultSelection(kol: PublicKol): HireSelection {
 
 function rateTypeLabel(type: KolRateType): string {
   return KOL_RATE_TYPES.find((item) => item.key === type)?.label ?? type;
-}
-
-function initialFor(nickname: string): string {
-  return nickname.trim().charAt(0).toUpperCase() || "?";
 }
 
 export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
@@ -259,9 +256,11 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                   className="bento bento-hover flex h-full flex-col gap-4 p-5"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] font-semibold text-text">
-                      {initialFor(kol.nickname)}
-                    </div>
+                    <KolAvatar
+                      avatar={kol.avatar}
+                      name={kol.nickname}
+                      size={48}
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="display truncate text-xl leading-tight">
@@ -364,6 +363,11 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                             <span className="w-6 shrink-0 font-mono text-[0.68rem] text-text-4">
                               {String(index + 1).padStart(2, "0")}
                             </span>
+                            <KolAvatar
+                              avatar={kol.avatar}
+                              name={kol.nickname}
+                              size={30}
+                            />
                             <span className="display min-w-0 truncate text-lg">
                               {kol.nickname}
                             </span>

@@ -2,9 +2,12 @@ import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
 import { getPool } from "./pg";
 import {
+  DEFAULT_KOL_AVATAR,
   KOL_CATEGORIES,
   KOL_PLATFORMS,
   KOL_RATE_TYPES,
+  isKolAvatarKey,
+  type KolAvatarKey,
   type KolProfile,
   type KolRateType,
   type KolStatus,
@@ -36,6 +39,7 @@ export class NicknameTakenError extends Error {
 export interface KolFields {
   nickname: string;
   category: string;
+  avatar?: KolAvatarKey;
   bio?: string;
   socials: KolSocial[];
   rates: KolRates;
@@ -53,6 +57,7 @@ interface KolPublicRow {
   nickname: string;
   category: string;
   status: KolStatus;
+  avatar: string;
   bio: string | null;
   socials: KolSocial[];
   rates: KolRates;
@@ -65,7 +70,7 @@ interface KolRow extends KolPublicRow {
 }
 
 const PUBLIC_COLUMNS =
-  "id, nickname, category, status, bio, socials, rates, created_at, updated_at";
+  "id, nickname, category, status, avatar, bio, socials, rates, created_at, updated_at";
 const PROFILE_COLUMNS = `${PUBLIC_COLUMNS}, password_hash`;
 
 function sortKols<T extends { nickname: string }>(items: T[]): T[] {
@@ -93,6 +98,7 @@ function rowToPublic(row: KolPublicRow): PublicKol {
     nickname: row.nickname,
     category: row.category,
     status: row.status,
+    avatar: isKolAvatarKey(row.avatar) ? row.avatar : DEFAULT_KOL_AVATAR,
     bio: row.bio ?? undefined,
     socials: row.socials,
     rates: row.rates,
@@ -168,6 +174,18 @@ export function parseKolFields(body: unknown): ParseResult {
       ok: false,
       error: `Kategori harus salah satu dari: ${KOL_CATEGORIES.join(", ")}`,
     };
+  }
+
+  let avatar: KolAvatarKey | undefined;
+  if (
+    input.avatar !== undefined &&
+    input.avatar !== null &&
+    input.avatar !== ""
+  ) {
+    if (!isKolAvatarKey(input.avatar)) {
+      return { ok: false, error: "Avatar tidak valid" };
+    }
+    avatar = input.avatar;
   }
 
   let bio: string | undefined;
@@ -277,6 +295,7 @@ export function parseKolFields(body: unknown): ParseResult {
     value: {
       nickname,
       category,
+      ...(avatar ? { avatar } : {}),
       bio,
       socials,
       rates,
@@ -387,8 +406,8 @@ export async function createKol(
   try {
     const { rows } = await getPool().query<KolPublicRow>(
       `insert into kol_profiles
-         (id, nickname, category, bio, socials, rates, password_hash)
-       values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7)
+         (id, nickname, category, bio, socials, rates, password_hash, avatar)
+       values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8)
        returning ${PUBLIC_COLUMNS}`,
       [
         randomUUID(),
@@ -398,6 +417,7 @@ export async function createKol(
         JSON.stringify(fields.socials),
         JSON.stringify(fields.rates),
         passwordHash,
+        fields.avatar ?? DEFAULT_KOL_AVATAR,
       ]
     );
 
@@ -424,6 +444,7 @@ export async function updateKol(
            bio = $4,
            socials = $5::jsonb,
            rates = $6::jsonb,
+           avatar = coalesce($7, avatar),
            updated_at = now()
        where id = $1
        returning ${PUBLIC_COLUMNS}`,
@@ -434,6 +455,7 @@ export async function updateKol(
         fields.bio ?? null,
         JSON.stringify(fields.socials),
         JSON.stringify(fields.rates),
+        fields.avatar ?? null,
       ]
     );
 

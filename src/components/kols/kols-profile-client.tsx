@@ -11,6 +11,7 @@ import {
   type KolFormState,
 } from "@/lib/kol-form";
 import type { PublicKol } from "@/lib/types";
+import { KolAvatar } from "./kol-avatar";
 
 function KolLogin() {
   const router = useRouter();
@@ -230,11 +231,18 @@ function KolEditor({ kol }: { kol: PublicKol }) {
   return (
     <section className="relative z-10 mx-auto w-full max-w-4xl px-5 py-10 sm:px-6 md:py-14">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="label">KOL profile</p>
-          <h1 className="display mt-2 text-3xl sm:text-4xl">
-            {kol.nickname}
-          </h1>
+        <div className="flex items-center gap-3">
+          <KolAvatar
+            avatar={kol.avatar}
+            name={kol.nickname}
+            size={54}
+          />
+          <div>
+            <p className="label">KOL profile</p>
+            <h1 className="display mt-2 text-3xl sm:text-4xl">
+              {kol.nickname}
+            </h1>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Link href="/kols" className="btn btn-ghost btn-sm">

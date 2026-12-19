@@ -90,6 +90,27 @@ export interface KolSocial {
   url: string;
 }
 
+export const KOL_AVATARS = [
+  { key: "orbit", label: "Orbit" },
+  { key: "amber", label: "Amber" },
+  { key: "prism", label: "Prism" },
+  { key: "nova", label: "Nova" },
+  { key: "mint", label: "Mint" },
+  { key: "grid", label: "Grid" },
+  { key: "mono", label: "Mono" },
+  { key: "sun", label: "Sun" },
+] as const;
+
+export type KolAvatarKey = (typeof KOL_AVATARS)[number]["key"];
+export const DEFAULT_KOL_AVATAR: KolAvatarKey = "orbit";
+
+export function isKolAvatarKey(value: unknown): value is KolAvatarKey {
+  return (
+    typeof value === "string" &&
+    KOL_AVATARS.some((avatar) => avatar.key === value)
+  );
+}
+
 export type KolStatus = "pending" | "approved";
 
 export interface KolProfile {
@@ -98,6 +119,8 @@ export interface KolProfile {
   category: string;
   /** Baru tampil di roster/agency setelah admin approve. */
   status: KolStatus;
+  /** Default PFP key — lihat `KOL_AVATARS`. */
+  avatar: KolAvatarKey;
   bio?: string;
   socials: KolSocial[];
   rates: KolRates;
