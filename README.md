@@ -12,7 +12,7 @@ Platform portfolio dual-track: **Super Intelligence (SI)** dan **WEB3/Crypto**.
   - KOL membuka/edit/hapus profilnya sendiri di `/kols/profil` memakai nickname + password pribadi
   - Tampilan **Agency** (daftar compact A–Z): pilih KOL, tipe posting, dan harga penawaran, lalu kirim brief via email atau WhatsApp
   - Admin KOL di `/kols/admin`: approve/unapprove, edit, dan hapus profil
-  - Setiap profil punya default PFP: 8 karakter pixel-art **Aura Genesis** yang bisa dipilih saat registrasi/edit
+  - Setiap profil bisa upload PFP sendiri saat registrasi/edit; kalau tidak ada pakai default silhouette
   - Profil KOL disimpan di **PostgreSQL**; login/registrasi dilindungi rate limit + CAPTCHA ALTCHA
 - Data porto tersimpan sebagai `data/portfolio.json` (bisa di-commit ke Git)
 - Semua aksi tercatat di `data/LOG.md` — audit trail bisa di-track lewat git history GitHub

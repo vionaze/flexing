@@ -30,20 +30,20 @@ Navbar publik sekarang punya tautan **KOLs**.
   CAPTCHA), login card, dan admin dashboard dengan stat tiles + filter.
 - Header KOL memakai grid 7/5: title tile + 2x2 control tiles berukuran besar
   (count KOL violet, Register amber, My profile, toggle Roster/Agency).
-- Setiap profil punya **default PFP** dengan 8 pilihan karakter pixel-art
-  (`KOL_AVATARS` di `src/lib/types.ts`, chip koleksi **Aura Genesis**). Avatar
-  bisa dipilih lewat radio picker di `KolFields` — dipakai saat registrasi, edit
-  KOL, dan edit admin; tampil di roster cards, list agency, header editor,
-  dashboard admin, serta layar sukses registrasi.
-- Art PFP: 8 file PNG lokal di `public/kols/pfp/<key>.png`, bersumber dari
-  [DiceBear Pixel Art](https://www.dicebear.com/styles/pixel-art/) (CC0 1.0).
-  Semua file disimpan di repo — tidak ada panggilan API DiceBear saat runtime.
+- Setiap profil punya PFP sendiri. KOL bisa **upload foto** saat registrasi atau
+  dari profile editor; tanpa upload otomatis pakai **default silhouette**
+  (`public/kols/pfp/default.png`). Admin juga bisa upload saat edit profil.
+  Avatar tampil di roster cards, list agency, header editor, dashboard admin,
+  serta layar sukses registrasi.
+- Upload menerima JPG/PNG/WebP, max 5 MB; server me-resize dengan sharp ke
+  512×512 WebP lalu menyimpan bytes di Postgres (`kol_avatar_files`).
 - Select KOL memakai chevron custom dengan padding kanan `2.75rem` supaya panah
   tidak mepet border di mobile/desktop.
 - Copy yang dipotong: paragraf hero dan helper text yang tidak perlu. Copy
   kritis tetap: password warning, status pending, notice **Not public yet**
   setelah submit, dan info login nickname + password.
-- Tidak ada perubahan API, schema, auth, rate limit, CAPTCHA, approval, atau data.
+- Upload PFP menambah endpoint + tabel avatar; alur auth, approval, CAPTCHA,
+  rate limit, dan approval tetap seperti sebelumnya.
 
 Endpoint API penting:
 
@@ -58,19 +58,26 @@ Endpoint API penting:
 | `PATCH /api/kols/[id]` | Edit profil; butuh session KOL pemilik atau admin |
 | `DELETE /api/kols/[id]` | Hapus profil; butuh session KOL pemilik atau admin |
 | `PATCH /api/kols/[id]/status` | Approve/unapprove (khusus admin KOL) |
+| `GET /api/kols/[id]/avatar` | Serve file foto profil (publik) |
+| `POST /api/kols/[id]/avatar` | Upload/ganti foto profil (owner/admin; multipart `file`) |
+| `DELETE /api/kols/[id]/avatar` | Hapus foto custom, kembali ke default silhouette (owner/admin) |
 
 ## Data & model
 
 Profil KOL sekarang disimpan di **PostgreSQL** (database `feyber_kols`), bukan
 lagi di file JSON. Schema ada di `scripts/kols-schema.sql`.
 
-- `kol_profiles` — `id uuid`, `nickname`, `category`, `status`, `avatar`, `bio`,
-  `socials jsonb`, `rates jsonb`, `password_hash`, `created_at`, `updated_at`.
-  `status` = `pending` | `approved` (default `pending`).
-- `avatar` = key default PFP: `orbit`, `amber`, `prism`, `nova`, `mint`, `grid`,
-  `mono`, `sun` (default `orbit`). Migrasi `npm run kols:migrate` mengisi profil
-  lama dengan `orbit`. `POST` tanpa `avatar` memakai default; `PATCH` tanpa
-  `avatar` mempertahankan nilai lama (`COALESCE`).
+- `kol_profiles` — `id uuid`, `nickname`, `category`, `status`,
+  `avatar_updated_at`, `bio`, `socials jsonb`, `rates jsonb`, `password_hash`,
+  `created_at`, `updated_at`. `status` = `pending` | `approved` (default
+  `pending`).
+- `kol_avatar_files` — `profile_id uuid` PK/FK ke `kol_profiles` (ON DELETE
+  CASCADE), `mime_type`, `data bytea`, `updated_at`. `avatar_updated_at` null =
+  pakai default silhouette; kalau foto ada, API mengembalikan `avatarUrl` dengan
+  query versi untuk cache-busting.
+- Migrasi `npm run kols:migrate` membuang kolom preset `avatar` lama. Profil lama
+  yang tidak punya upload otomatis memakai default silhouette. Query profil
+  sekarang mengembalikan `avatarUrl` (bukan key preset).
 - Unique index `lower(btrim(nickname))` → nickname unik, case-insensitive.
 - `kol_rate_limits` — bucket fixed-window rate limit (Key di-hash SHA-256).
 - `kol_altcha_used` — nonce ALTCHA yang sudah dipakai (pencegahan replay).
@@ -115,6 +122,23 @@ npm run kols:import    # import data/kols.json ke Postgres (idempotent per id)
   admin bisa unapprove manual bila perlu review ulang.
 - Aksi approve/unapprove tercatat di `data/LOG.md` sebagai `kol_approve` /
   `kol_unapprove` dengan actor `kols-admin`.
+
+## Upload foto profil
+
+- UI: tombol **Upload photo** di field `Profile picture` (komponen
+  `KolAvatarSelect` saat registrasi, `KolAvatarUploader` di editor/admin).
+  Preview default silhouette tampil kalau belum ada foto.
+- Upload dilakukan setelah profil berhasil dibuat saat registrasi, atau langsung
+  saat tombol upload dipilih di profile editor/admin edit. Hapus foto lewat
+  tombol **Remove photo** → default silhouette.
+- Server: `POST /api/kols/[id]/avatar` (multipart field `file`, butuh cookie
+  KOL pemilik atau admin KOL, rate limit 20/jam/IP), validasi sharp format
+  JPG/PNG/WebP, `limitInputPixels` 30 juta, resize cover 512×512 dan encode WebP
+  kualitas 86. Batas file asli 5 MB.
+- Nginx `feyber` perlu `client_max_body_size 8m` agar upload di atas default 1 MB
+  bisa masuk; limit server tetap 5 MB.
+- Foto lama di-overwrite via upsert `kol_avatar_files`; hapus profil otomatis
+  menghapus foto (FK cascade). Semua data ikut backup harian `pg_dump`.
 
 ## Auth
 

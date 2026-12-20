@@ -5,6 +5,7 @@ import Link from "next/link";
 import { KolCaptcha } from "./kol-captcha";
 import { KolFields } from "./kol-fields";
 import { KolAvatar } from "./kol-avatar";
+import { KolAvatarSelect } from "./kol-avatar-upload";
 import {
   emptyKolForm,
   formatRate,
@@ -38,6 +39,8 @@ export function KolsRegisterForm() {
   const [created, setCreated] = useState<PublicKol | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarUploadError, setAvatarUploadError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,6 +62,7 @@ export function KolsRegisterForm() {
     }
 
     setPending(true);
+    setAvatarUploadError(null);
     try {
       const res = await fetch("/api/kols", {
         method: "POST",
@@ -79,7 +83,33 @@ export function KolsRegisterForm() {
         return;
       }
 
-      setCreated(data.kol as PublicKol);
+      let createdKol = data.kol as PublicKol;
+      if (avatarFile) {
+        try {
+          const uploadBody = new FormData();
+          uploadBody.append("file", avatarFile);
+          const uploadRes = await fetch(`/api/kols/${createdKol.id}/avatar`, {
+            method: "POST",
+            body: uploadBody,
+          });
+          const uploadData = await uploadRes.json().catch(() => ({}));
+          if (uploadRes.ok && uploadData.kol) {
+            createdKol = uploadData.kol as PublicKol;
+            setAvatarFile(null);
+          } else {
+            setAvatarUploadError(
+              uploadData.error ??
+                "Photo upload failed. You can upload it again from your profile."
+            );
+          }
+        } catch {
+          setAvatarUploadError(
+            "Photo upload failed. You can upload it again from your profile."
+          );
+        }
+      }
+
+      setCreated(createdKol);
       setPassword("");
       setConfirm("");
     } catch {
@@ -118,7 +148,7 @@ export function KolsRegisterForm() {
             <div className="bento p-5 sm:p-6">
               <div className="flex items-center gap-3">
                 <KolAvatar
-                  avatar={created.avatar}
+                  src={created.avatarUrl}
                   size={44}
                 />
                 <div className="min-w-0">
@@ -126,6 +156,11 @@ export function KolsRegisterForm() {
                   <p className="mt-0.5 truncate font-mono text-sm text-text">
                     {created.nickname}
                   </p>
+                  {avatarUploadError && (
+                    <p className="mt-2 text-xs text-danger" role="alert">
+                      {avatarUploadError}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -209,6 +244,13 @@ export function KolsRegisterForm() {
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <div className="bento p-5 sm:p-6">
+              <div className="mb-6 border-b border-border/60 pb-6">
+                <KolAvatarSelect
+                  file={avatarFile}
+                  onFileChange={setAvatarFile}
+                  disabled={pending}
+                />
+              </div>
               <KolFields
                 value={form}
                 onChange={setForm}

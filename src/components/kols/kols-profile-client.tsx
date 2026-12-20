@@ -12,6 +12,7 @@ import {
 } from "@/lib/kol-form";
 import type { PublicKol } from "@/lib/types";
 import { KolAvatar } from "./kol-avatar";
+import { KolAvatarUploader } from "./kol-avatar-upload";
 
 function KolLogin() {
   const router = useRouter();
@@ -233,7 +234,7 @@ function KolEditor({ kol }: { kol: PublicKol }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <KolAvatar
-            avatar={kol.avatar}
+            src={kol.avatarUrl}
             size={54}
           />
           <div>
@@ -286,6 +287,9 @@ function KolEditor({ kol }: { kol: PublicKol }) {
 
       <form onSubmit={handleSave} className="mt-4 space-y-4">
         <div className="bento p-5 sm:p-7">
+          <div className="mb-6 border-b border-border/60 pb-6">
+            <KolAvatarUploader kol={kol} />
+          </div>
           <KolFields
             value={form}
             onChange={setForm}

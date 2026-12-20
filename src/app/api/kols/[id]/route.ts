@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import {
+  canManageKol,
   destroyKolSession,
-  getKolSessionId,
-  isKolsAdmin,
 } from "@/lib/kol-auth";
 import {
   deleteKol,
@@ -18,12 +17,6 @@ export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ id: string }> };
 
-async function canManage(id: string): Promise<"admin" | "self" | null> {
-  if (await isKolsAdmin()) return "admin";
-  const sessionId = await getKolSessionId();
-  return sessionId === id ? "self" : null;
-}
-
 export async function GET(_request: Request, { params }: Params) {
   const { id } = await params;
   const kol = await getApprovedKol(id);
@@ -35,7 +28,7 @@ export async function GET(_request: Request, { params }: Params) {
 
 export async function PATCH(request: Request, { params }: Params) {
   const { id } = await params;
-  const role = await canManage(id);
+  const role = await canManageKol(id);
   if (!role) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -79,7 +72,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
 export async function DELETE(_request: Request, { params }: Params) {
   const { id } = await params;
-  const role = await canManage(id);
+  const role = await canManageKol(id);
   if (!role) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

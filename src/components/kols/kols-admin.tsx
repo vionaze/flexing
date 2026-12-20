@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { KolCaptcha } from "./kol-captcha";
 import { KolFields } from "./kol-fields";
 import { KolAvatar } from "./kol-avatar";
+import { KolAvatarUploader } from "./kol-avatar-upload";
 import {
   formatRate,
   formToKolPayload,
@@ -408,6 +409,18 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                         <span className="chip chip-si">{kol.category}</span>
                         {statusChip}
                       </div>
+                      <KolAvatarUploader
+                        kol={kol}
+                        onUpdated={(updated) =>
+                          setItems((prev) =>
+                            sortByNickname(
+                              prev.map((item) =>
+                                item.id === updated.id ? updated : item
+                              )
+                            )
+                          )
+                        }
+                      />
                       <KolFields
                         value={form}
                         onChange={setForm}
@@ -438,7 +451,7 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2.5">
                             <KolAvatar
-                              avatar={kol.avatar}
+                              src={kol.avatarUrl}
                               size={40}
                             />
                             <h3 className="display text-xl">{kol.nickname}</h3>

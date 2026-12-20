@@ -96,6 +96,15 @@ export async function destroyKolsAdminSession(): Promise<void> {
   (await cookies()).delete(KOLS_ADMIN_COOKIE);
 }
 
+/** Owner KOL atau admin KOL — dipakai endpoint edit/hapus/upload foto. */
+export async function canManageKol(
+  id: string
+): Promise<"admin" | "self" | null> {
+  if (await isKolsAdmin()) return "admin";
+  const sessionId = await getKolSessionId();
+  return sessionId === id ? "self" : null;
+}
+
 export function isKolsAdminConfigured(): boolean {
   return Boolean(process.env.KOLS_ADMIN_HASH);
 }

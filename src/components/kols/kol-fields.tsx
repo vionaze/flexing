@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  KOL_AVATARS,
   KOL_CATEGORIES,
   KOL_PLATFORMS,
   KOL_RATE_TYPES,
@@ -9,7 +8,6 @@ import {
   type KolSocial,
 } from "@/lib/types";
 import { formatRateForm, type KolFormState } from "@/lib/kol-form";
-import { KolAvatar } from "./kol-avatar";
 
 const MAX_SOCIALS = 6;
 
@@ -70,59 +68,6 @@ export function KolFields({
     <fieldset disabled={disabled} className="space-y-8">
       {/* Profile */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <div className="flex items-center justify-between gap-3">
-            <p
-              id={`${idPrefix}-avatar-label`}
-              className="label !text-text-3"
-            >
-              Profile picture
-            </p>
-            <span className="chip">Aura Genesis</span>
-          </div>
-          <div
-            role="radiogroup"
-            aria-labelledby={`${idPrefix}-avatar-label`}
-            className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8"
-          >
-            {KOL_AVATARS.map((avatar) => {
-              const selected = value.avatar === avatar.key;
-              return (
-                <label
-                  key={avatar.key}
-                  className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border px-2 py-2 transition-colors focus-within:border-white/60 ${
-                    selected
-                      ? "border-white/50 bg-white/[0.05]"
-                      : "border-transparent hover:border-border"
-                  } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name={`${idPrefix}-avatar`}
-                    value={avatar.key}
-                    checked={selected}
-                    onChange={() =>
-                      onChange({ ...value, avatar: avatar.key })
-                    }
-                    disabled={disabled}
-                    className="sr-only"
-                  />
-                  <KolAvatar
-                    avatar={avatar.key}
-                    size={48}
-                  />
-                  <span
-                    className={`font-mono text-[0.55rem] uppercase tracking-[0.12em] ${
-                      selected ? "text-text" : "text-text-4"
-                    }`}
-                  >
-                    {avatar.label}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        </div>
         <div>
           <label
             htmlFor={`${idPrefix}-nickname`}
