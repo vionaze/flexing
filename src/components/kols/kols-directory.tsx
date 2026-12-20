@@ -36,6 +36,13 @@ function rateTypeLabel(type: KolRateType): string {
   return KOL_RATE_TYPES.find((item) => item.key === type)?.label ?? type;
 }
 
+function startingPrice(kol: PublicKol): number | null {
+  const mins = KOL_RATE_TYPES.map(({ key }) => kol.rates[key]?.min).filter(
+    (value): value is number => typeof value === "number"
+  );
+  return mins.length > 0 ? Math.min(...mins) : null;
+}
+
 export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
   const sorted = useMemo(
     () =>
@@ -46,6 +53,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
   );
 
   const [mode, setMode] = useState<Mode>("roster");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Record<string, HireSelection>>({});
   const [agencyName, setAgencyName] = useState("");
   const [contact, setContact] = useState("");
@@ -65,11 +73,16 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
     });
   }
 
+  function switchMode(next: Mode) {
+    setMode(next);
+    setExpandedId(null);
+  }
+
   function hire(kol: PublicKol) {
     setSelected((prev) =>
       prev[kol.id] ? prev : { ...prev, [kol.id]: defaultSelection(kol) }
     );
-    setMode("agency");
+    switchMode("agency");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -203,7 +216,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                   <button
                     type="button"
                     aria-pressed={mode === "roster"}
-                    onClick={() => setMode("roster")}
+                    onClick={() => switchMode("roster")}
                     className={`flex-1 rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
                       mode === "roster"
                         ? "bg-white text-[#141414]"
@@ -215,7 +228,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                   <button
                     type="button"
                     aria-pressed={mode === "agency"}
-                    onClick={() => setMode("agency")}
+                    onClick={() => switchMode("agency")}
                     className={`flex-1 rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
                       mode === "agency"
                         ? "bg-white text-[#141414]"
@@ -249,82 +262,149 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
               </Link>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-              {sorted.map((kol, index) => (
-                <article
-                  key={kol.id}
-                  className="bento bento-hover flex h-full flex-col gap-4 p-5"
-                >
-                  <div className="flex items-start gap-3">
-                    <KolAvatar
-                      src={kol.avatarUrl}
-                      size={48}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="display truncate text-xl leading-tight">
-                          {kol.nickname}
-                        </h3>
-                        <span className="chip chip-si">{kol.category}</span>
-                      </div>
-                      {kol.socials.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-                          {kol.socials.map((social) => (
-                            <a
-                              key={social.url}
-                              href={social.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[0.7rem] text-text-3 transition-colors hover:text-text"
+            <div
+              className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
+              style={{ gridAutoFlow: "row dense" }}
+            >
+              {sorted.map((kol, index) => {
+                const isExpanded = expandedId === kol.id;
+                const fromPrice = startingPrice(kol);
+                const detailsId = `kol-details-${kol.id}`;
+                return (
+                  <div
+                    key={kol.id}
+                    className={
+                      isExpanded
+                        ? "col-span-1 sm:col-span-2 lg:col-span-4"
+                        : "col-span-1"
+                    }
+                  >
+                    <article className="bento bento-hover flex h-full flex-col">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={isExpanded ? detailsId : undefined}
+                        onClick={() =>
+                          setExpandedId(isExpanded ? null : kol.id)
+                        }
+                        className={`flex w-full items-stretch gap-3 p-4 text-left transition-colors hover:bg-white/[0.025] ${
+                          isExpanded ? "" : "flex-1"
+                        }`}
+                      >
+                        <KolAvatar
+                          src={kol.avatarUrl}
+                          size={44}
+                          className="self-start"
+                        />
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="display block max-w-full truncate text-lg leading-tight">
+                              {kol.nickname}
+                            </span>
+                            <span className="chip chip-si">{kol.category}</span>
+                          </span>
+                          {!isExpanded && kol.bio && (
+                            <span className="mt-1 line-clamp-1 text-xs leading-relaxed text-text-3">
+                              {kol.bio}
+                            </span>
+                          )}
+                          <span className="mt-auto flex items-center justify-between gap-2 pt-2">
+                            <span className="font-mono text-[0.6rem] uppercase tracking-[0.1em] text-text-4">
+                              {fromPrice !== null ? `from $${fromPrice}` : ""}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-1 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-text-3">
+                              {isExpanded ? "Close" : "Details"}
+                              <svg
+                                aria-hidden
+                                width="10"
+                                height="10"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className={`transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              >
+                                <path d="M3.5 6l4.5 4 4.5-4" />
+                              </svg>
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 self-start font-mono text-[0.62rem] text-text-4">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </button>
+
+                      {isExpanded && (
+                        <div
+                          id={detailsId}
+                          className="kol-expand-enter border-t border-border/60 px-4 pb-4 pt-4"
+                        >
+                          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+                            <div className="flex flex-col gap-3">
+                              {kol.bio && (
+                                <p className="text-sm leading-relaxed text-text-2">
+                                  {kol.bio}
+                                </p>
+                              )}
+                              {kol.socials.length > 0 && (
+                                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                                  {kol.socials.map((social) => (
+                                    <a
+                                      key={social.url}
+                                      href={social.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-xs text-text-3 transition-colors hover:text-text"
+                                    >
+                                      {social.platform}{" "}
+                                      <span aria-hidden>↗</span>
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            <dl className="grid grid-cols-2 content-start gap-x-4 gap-y-2">
+                              {KOL_RATE_TYPES.filter(
+                                ({ key }) => kol.rates[key]
+                              ).map(({ key, short }) => {
+                                const rate = kol.rates[key];
+                                if (!rate) return null;
+                                return (
+                                  <div
+                                    key={key}
+                                    className="border-b border-border/50 pb-1.5"
+                                  >
+                                    <dt className="label !text-text-4">
+                                      {short}
+                                    </dt>
+                                    <dd className="mt-0.5 font-mono text-xs text-text">
+                                      {formatRate(rate)}
+                                    </dd>
+                                  </div>
+                                );
+                              })}
+                            </dl>
+                          </div>
+
+                          <div className="mt-4 border-t border-border/60 pt-4">
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm w-full"
+                              onClick={() => hire(kol)}
                             >
-                              {social.platform} <span aria-hidden>↗</span>
-                            </a>
-                          ))}
+                              Hire <span aria-hidden>→</span>
+                            </button>
+                          </div>
                         </div>
                       )}
-                    </div>
-                    <span className="font-mono text-[0.62rem] text-text-4">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                    </article>
                   </div>
-
-                  {kol.bio && (
-                    <p className="line-clamp-2 text-xs leading-relaxed text-text-3">
-                      {kol.bio}
-                    </p>
-                  )}
-
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-                    {KOL_RATE_TYPES.filter(({ key }) => kol.rates[key]).map(
-                      ({ key, short }) => {
-                        const rate = kol.rates[key];
-                        if (!rate) return null;
-                        return (
-                          <div
-                            key={key}
-                            className="border-b border-border/50 pb-1.5"
-                          >
-                            <dt className="label !text-text-4">{short}</dt>
-                            <dd className="mt-0.5 font-mono text-xs text-text">
-                              {formatRate(rate)}
-                            </dd>
-                          </div>
-                        );
-                      }
-                    )}
-                  </dl>
-
-                  <div className="mt-auto border-t border-border/60 pt-4">
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm w-full"
-                      onClick={() => hire(kol)}
-                    >
-                      Hire <span aria-hidden>→</span>
-                    </button>
-                  </div>
-                </article>
-              ))}
+                );
+              })}
             </div>
           )
         ) : (

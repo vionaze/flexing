@@ -37,6 +37,11 @@ Navbar publik sekarang punya tautan **KOLs**.
   serta layar sukses registrasi.
 - Upload menerima JPG/PNG/WebP, max 5 MB; server me-resize dengan sharp ke
   512×512 WebP lalu menyimpan bytes di Postgres (`kol_avatar_files`).
+- Roster cards tampil kompak (grid 4 kolom di desktop): avatar, nickname,
+  kategori, bio satu baris, harga mulai, dan **Details**. Seluruh kartu adalah
+  button; klik membuka detail full-width berisi bio penuh, semua sosial, semua
+  rate, dan Hire. Hanya satu kartu terbuka; kartu lain reflow mengikuti
+  (`grid-auto-flow: dense`) dengan `aria-expanded` + animasi masuk singkat.
 - Select KOL memakai chevron custom dengan padding kanan `2.75rem` supaya panah
   tidak mepet border di mobile/desktop.
 - Copy yang dipotong: paragraf hero dan helper text yang tidak perlu. Copy

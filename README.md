@@ -13,6 +13,7 @@ Platform portfolio dual-track: **Super Intelligence (SI)** dan **WEB3/Crypto**.
   - Tampilan **Agency** (daftar compact A–Z): pilih KOL, tipe posting, dan harga penawaran, lalu kirim brief via email atau WhatsApp
   - Admin KOL di `/kols/admin`: approve/unapprove, edit, dan hapus profil
   - Setiap profil bisa upload PFP sendiri saat registrasi/edit; kalau tidak ada pakai default silhouette
+  - Roster tampil kompak 4 kolom; klik kartu untuk membuka detail bio penuh, sosial, dan semua rate
   - Profil KOL disimpan di **PostgreSQL**; login/registrasi dilindungi rate limit + CAPTCHA ALTCHA
 - Data porto tersimpan sebagai `data/portfolio.json` (bisa di-commit ke Git)
 - Semua aksi tercatat di `data/LOG.md` — audit trail bisa di-track lewat git history GitHub
