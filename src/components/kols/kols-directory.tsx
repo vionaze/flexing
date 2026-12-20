@@ -258,7 +258,6 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                   <div className="flex items-start gap-3">
                     <KolAvatar
                       avatar={kol.avatar}
-                      name={kol.nickname}
                       size={48}
                     />
                     <div className="min-w-0 flex-1">
@@ -365,7 +364,6 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                             </span>
                             <KolAvatar
                               avatar={kol.avatar}
-                              name={kol.nickname}
                               size={30}
                             />
                             <span className="display min-w-0 truncate text-lg">

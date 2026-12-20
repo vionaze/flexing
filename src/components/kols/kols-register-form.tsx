@@ -119,7 +119,6 @@ export function KolsRegisterForm() {
               <div className="flex items-center gap-3">
                 <KolAvatar
                   avatar={created.avatar}
-                  name={created.nickname}
                   size={44}
                 />
                 <div className="min-w-0">

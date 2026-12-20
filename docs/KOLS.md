@@ -30,11 +30,14 @@ Navbar publik sekarang punya tautan **KOLs**.
   CAPTCHA), login card, dan admin dashboard dengan stat tiles + filter.
 - Header KOL memakai grid 7/5: title tile + 2x2 control tiles berukuran besar
   (count KOL violet, Register amber, My profile, toggle Roster/Agency).
-- Setiap profil punya **default PFP** dengan 8 pilihan (`KOL_AVATARS` di
-  `src/lib/types.ts`). Avatar menampilkan inisial nickname dan bisa dipilih lewat
-  radio picker di `KolFields` — dipakai saat registrasi, edit KOL, dan edit admin.
-  Avatar tampil di roster cards, list agency, header editor, dashboard admin,
-  serta layar sukses registrasi.
+- Setiap profil punya **default PFP** dengan 8 pilihan karakter pixel-art
+  (`KOL_AVATARS` di `src/lib/types.ts`, chip koleksi **Aura Genesis**). Avatar
+  bisa dipilih lewat radio picker di `KolFields` — dipakai saat registrasi, edit
+  KOL, dan edit admin; tampil di roster cards, list agency, header editor,
+  dashboard admin, serta layar sukses registrasi.
+- Art PFP: 8 file PNG lokal di `public/kols/pfp/<key>.png`, bersumber dari
+  [DiceBear Pixel Art](https://www.dicebear.com/styles/pixel-art/) (CC0 1.0).
+  Semua file disimpan di repo — tidak ada panggilan API DiceBear saat runtime.
 - Select KOL memakai chevron custom dengan padding kanan `2.75rem` supaya panah
   tidak mepet border di mobile/desktop.
 - Copy yang dipotong: paragraf hero dan helper text yang tidak perlu. Copy

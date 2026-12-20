@@ -71,12 +71,15 @@ export function KolFields({
       {/* Profile */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <p
-            id={`${idPrefix}-avatar-label`}
-            className="label !text-text-3"
-          >
-            Profile picture
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p
+              id={`${idPrefix}-avatar-label`}
+              className="label !text-text-3"
+            >
+              Profile picture
+            </p>
+            <span className="chip">Aura Genesis</span>
+          </div>
           <div
             role="radiogroup"
             aria-labelledby={`${idPrefix}-avatar-label`}
@@ -106,7 +109,6 @@ export function KolFields({
                   />
                   <KolAvatar
                     avatar={avatar.key}
-                    name={value.nickname}
                     size={48}
                   />
                   <span

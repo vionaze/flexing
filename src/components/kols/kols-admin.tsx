@@ -439,7 +439,6 @@ function AdminDashboard({ initialItems }: { initialItems: PublicKol[] }) {
                           <div className="flex flex-wrap items-center gap-2.5">
                             <KolAvatar
                               avatar={kol.avatar}
-                              name={kol.nickname}
                               size={40}
                             />
                             <h3 className="display text-xl">{kol.nickname}</h3>

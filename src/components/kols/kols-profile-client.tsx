@@ -234,7 +234,6 @@ function KolEditor({ kol }: { kol: PublicKol }) {
         <div className="flex items-center gap-3">
           <KolAvatar
             avatar={kol.avatar}
-            name={kol.nickname}
             size={54}
           />
           <div>
