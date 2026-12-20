@@ -562,9 +562,6 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                     Send via WhatsApp
                   </a>
                 </div>
-                <p className="mt-3 font-mono text-[0.62rem] tracking-[0.08em] text-text-4">
-                  {HIRE_EMAIL} · +62 851-2800-8805
-                </p>
               </aside>
             </div>
           </>
