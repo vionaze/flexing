@@ -159,7 +159,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
             <div className="bento bento-si flex min-h-[200px] flex-col justify-between p-6 sm:p-8 lg:col-span-7">
               <p className="label">Roster · AI</p>
               <h1 className="display mt-8 text-[clamp(2.9rem,8vw,5.5rem)] uppercase leading-[0.82]">
-                KOLs
+                AI KOLs
               </h1>
             </div>
 
