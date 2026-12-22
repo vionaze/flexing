@@ -153,34 +153,34 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
 
   return (
     <>
-      <section className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-6 pt-10 sm:px-6 sm:pb-8 sm:pt-14">
+      <section className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-8">
         <Reveal mount>
-          <div className="grid gap-3 sm:gap-4 lg:grid-cols-12">
-            <div className="bento bento-si flex min-h-[200px] flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+          <div className="grid gap-2 sm:gap-3 lg:grid-cols-12">
+            <div className="bento bento-si flex min-h-[96px] flex-col justify-between p-4 lg:col-span-4">
               <p className="label">Roster · AI</p>
-              <h1 className="display mt-8 text-[clamp(2.9rem,8vw,5.5rem)] uppercase leading-[0.82]">
+              <h1 className="display mt-2 text-[clamp(2.25rem,4vw,3rem)] uppercase leading-[0.84]">
                 AI KOLs
               </h1>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-5">
-              <div className="bento bento-si flex min-h-[130px] flex-col justify-between p-5">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3 lg:col-span-8">
+              <div className="bento bento-si flex min-h-[72px] flex-col justify-between gap-2 p-3">
                 <div className="flex items-center justify-between gap-3">
                   <p className="label">KOLs</p>
                   <p className="label">USD</p>
                 </div>
-                <p className="font-mono text-5xl leading-none">
+                <p className="font-mono text-3xl leading-none">
                   {sorted.length}
                 </p>
               </div>
 
               <Link
                 href="/kols/register"
-                className="bento bento-web3 bento-hover group flex min-h-[130px] flex-col justify-between p-5"
+                className="bento bento-web3 bento-hover group flex min-h-[72px] min-w-0 flex-col justify-between gap-2 p-3"
               >
                 <p className="label">New KOL</p>
-                <div className="mt-6 flex items-end justify-between gap-3">
-                  <span className="display text-2xl leading-none">
+                <div className="flex items-end justify-between gap-2">
+                  <span className="display text-lg leading-none">
                     Register
                   </span>
                   <span
@@ -194,11 +194,11 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
 
               <Link
                 href="/kols/profil"
-                className="bento bento-hover group flex min-h-[130px] flex-col justify-between p-5"
+                className="bento bento-hover group flex min-h-[72px] min-w-0 flex-col justify-between gap-2 p-3"
               >
                 <p className="label">Access</p>
-                <div className="mt-6 flex items-end justify-between gap-3">
-                  <span className="display text-2xl leading-none">
+                <div className="flex items-end justify-between gap-2">
+                  <span className="display text-lg leading-none">
                     My profile
                   </span>
                   <span
@@ -210,14 +210,14 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                 </div>
               </Link>
 
-              <div className="bento flex min-h-[130px] flex-col justify-between p-5">
+              <div className="bento flex min-h-[72px] flex-col justify-between gap-2 p-3">
                 <p className="label">View</p>
-                <div className="mt-6 inline-flex w-full rounded-full border border-border bg-bg-2/70 p-1">
+                <div className="inline-flex w-full rounded-full border border-border bg-bg-2/70 p-1">
                   <button
                     type="button"
                     aria-pressed={mode === "roster"}
                     onClick={() => switchMode("roster")}
-                    className={`flex-1 rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
+                    className={`flex-1 rounded-full px-2 py-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
                       mode === "roster"
                         ? "bg-white text-[#141414]"
                         : "text-text-3 hover:text-text"
@@ -229,7 +229,7 @@ export function KolsDirectory({ kols }: { kols: PublicKol[] }) {
                     type="button"
                     aria-pressed={mode === "agency"}
                     onClick={() => switchMode("agency")}
-                    className={`flex-1 rounded-full px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
+                    className={`flex-1 rounded-full px-2 py-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
                       mode === "agency"
                         ? "bg-white text-[#141414]"
                         : "text-text-3 hover:text-text"

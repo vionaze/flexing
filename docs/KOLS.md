@@ -28,8 +28,10 @@ Navbar publik sekarang punya tautan **KOLs**.
 - Komponen KOL: header bento (`KOLs` + Register/My profile + toggle
   Roster/Agency), roster cards bento, registrasi dua kolom (fields | password +
   CAPTCHA), login card, dan admin dashboard dengan stat tiles + filter.
-- Header KOL memakai grid 7/5: title tile + 2x2 control tiles berukuran besar
-  (count KOL violet, Register amber, My profile, toggle Roster/Agency).
+- Header KOL dibuat compact: desktop memakai grid 4/8 dengan title tile + 4
+  control tiles sejajar; tablet title full-width + 4 tiles; HP tiles 2x2.
+  Title memakai `min-h-[96px]` (h1 clamp 2.25–3rem), control tiles `min-h-[72px]`
+  dan padding section atas/bawah dipersempit.
 - Setiap profil punya PFP sendiri. KOL bisa **upload foto** saat registrasi atau
   dari profile editor; tanpa upload otomatis pakai **default silhouette**
   (`public/kols/pfp/default.png`). Admin juga bisa upload saat edit profil.
